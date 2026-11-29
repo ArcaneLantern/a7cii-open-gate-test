@@ -31,17 +31,39 @@ the camera's own headers (3840x2160). 5.7K files do not play back in the camera.
 - `windows/open_gate_4k.cmd`, `windows/open_gate_5.7k.cmd`: apply. `windows/open_gate_putback_4k.cmd`, `..._5.7k.cmd`: put back step by step (a cold boot does the same).
 - `macos/*.command`: the same four on a Mac.
 - `linux/*.sh`: the same four on Linux.
+- `windows/open_gate_window.cmd`, `macos/open_gate_window.command`, `linux/open_gate_window.sh`: the same four in a window (below).
 - `android/A7CII-OpenGate.apk`: the phone app (USB-C to the camera), when published.
 
 Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--no-cycle` (C2 keeps its own function),
-`--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own MP4 headers), `--dry-run`, `--selftest` (both send nothing).
+`--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own MP4 headers), `--replug` (one
+USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing).
+
+### One USB connection for the whole apply (since 2026-11-29)
+
+An apply now sends every step in **one USB connection**: no unplugging and replugging between steps. The steps are the same pinned
+libraries with the same checks, one after another in the same service session (`one_session.py`); it stops at the first step that
+is not done and sends nothing after it. Before it touches the camera it runs the whole plan on a simulated camera. `--replug` (or the
+"Replug between steps" box in the window and the app) gives the earlier way, one connection per step. The put-back launchers still go
+one connection per step. **One connection has not run on an A7C II yet:** several steps in one connection have worked on an A7 IV
+and on an FX2, but this kit's A7C II build of it has only been checked on a simulated camera. If your camera stops at step 2 with "no result was
+read", cold boot it and apply again with `--replug`, and please send the `camera_private` folders.
+
+### The desktop window
+
+`windows/open_gate_window.cmd` (Windows), `macos/open_gate_window.command` (macOS) and `linux/open_gate_window.sh` (Linux) open a
+window with a button for each of the four launchers, the NTSC / PAL choice, the "Replug between steps" box, the extra options, and
+Self-test / Dry run buttons (these send nothing). It runs the same apply script with the same arguments as the launchers, shows the
+command line and the output, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
+password once, for the same reason the launchers do. Run the setup script first; it needs Python with Tk (python.org's installer has
+it; on Linux: `python3-tk`, `python3-tkinter` or `tk`). See `desktop/README.md`. The window has not been run on macOS or Linux yet.
 
 ## Before you start
 
 1. Firmware 2.01 (Menu > Setup > Version).
 2. Set File Format (XAVC HS 4K or XAVC S 4K), 24p (NTSC) or 25p with XAVC S 4K (PAL), full frame (APS-C/Super 35 off), not S&Q.
 3. Cold boot: power off, battery out for 10 seconds, battery in. Turn on with the Still/Movie/S&Q switch on **stills**.
-4. Connect USB, USB Connection Mode: Mass Storage. Re-select it whenever the camera comes back between steps; do not power the camera off.
+4. Connect USB, USB Connection Mode: Mass Storage. Re-select it whenever the camera shows its USB connection prompt (with `--replug`
+   and the put-back: also between steps, after each unplug and replug); do not power the camera off.
 
 While it is applied, record only in the format and frame rate above, full frame. Other formats, HD, S&Q and APS-C are not set up.
 
@@ -68,7 +90,8 @@ driver need admin rights. No driver is installed. The sessions are in `windows/c
 
 ## Android
 
-USB-C to C cable and a phone with USB OTG. Camera on stills, Mass Storage, then pick 4K or 5.7K and tap Apply.
+USB-C to C cable and a phone with USB OTG. Camera on stills, Mass Storage, then pick 4K or 5.7K and tap Apply. Since app 0.4 every
+step goes in one connection; tick "Replug between steps" for the old way. Not run on a phone yet.
 
 ## What to report (first runs)
 

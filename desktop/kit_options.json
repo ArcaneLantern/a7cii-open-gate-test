@@ -1,0 +1,107 @@
+{
+ "format": 1,
+ "kit": "A7C II",
+ "title": "A7C II open gate",
+ "subtitle": "Firmware 2.01 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "apply": "windows/tools/camera_tests/CT6_memory_read_check/open_gate_apply_c2.py",
+ "sessions": "windows/camera_private",
+ "python": {
+  "windows": "windows/.venv/Scripts/python.exe",
+  "macos": "macos/.venv/bin/python",
+  "linux": "linux/.venv/bin/python"
+ },
+ "systems": [
+  "windows",
+  "macos",
+  "linux"
+ ],
+ "actions": [
+  {
+   "name": "4K open gate (3840 x 2560)",
+   "args": [],
+   "text": "4K open gate: 3840x2560 (XAVC HS 4K or XAVC S 4K, 24p; PAL: XAVC S 4K 25p), rear screen 3:2 with focus frames, C2 de-squeeze preview."
+  },
+  {
+   "name": "5.7K open gate (5760 x 3840, 300 Mbps)",
+   "args": [
+    "--real57"
+   ],
+   "text": "5.7K open gate: 5760x3840 at 300 Mbps on the 100M settings (use a fast card; --rate100 for the menu's rate), rear screen 3:2, C2 de-squeeze preview."
+  },
+  {
+   "name": "Put back the 4K state",
+   "args": [
+    "--putback"
+   ],
+   "text": "Put the 4K state back to stock step by step (press C2 in movie mode until the screen is at 3:2 first; a cold boot does the same)."
+  },
+  {
+   "name": "Put back the 5.7K state",
+   "args": [
+    "--real57",
+    "--putback"
+   ],
+   "text": "Put the 5.7K state back to stock step by step (press C2 in movie mode until the screen is at 3:2 first; a cold boot does the same)."
+  }
+ ],
+ "choices": [
+  {
+   "name": "Video system",
+   "default": 0,
+   "options": [
+    {
+     "name": "Ask when it runs",
+     "args": []
+    },
+    {
+     "name": "NTSC (24p)",
+     "args": [
+      "--ntsc"
+     ]
+    },
+    {
+     "name": "PAL (25p, XAVC S 4K only)",
+     "args": [
+      "--pal"
+     ]
+    }
+   ]
+  }
+ ],
+ "boxes": [
+  {
+   "name": "Replug between steps",
+   "args": [
+    "--replug"
+   ],
+   "default": false,
+   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between. Off: every step in ONE connection (faster, no replugging). The put-back always goes one connection per step."
+  }
+ ],
+ "extra": [
+  "--no-cycle",
+  "--no-lcd32",
+  "--no-meta",
+  "--rate100"
+ ],
+ "modes": [
+  {
+   "name": "Self-test",
+   "args": [
+    "--selftest"
+   ]
+  },
+  {
+   "name": "Dry run",
+   "args": [
+    "--dry-run"
+   ]
+  }
+ ],
+ "before": [
+  "Every step writes nothing unless the camera holds the A7C II 2.01 stock bytes. All steps in ONE connection has not run on an A7C II yet: if it stops at step 2 with \"no result was read\", cold boot and tick Replug between steps.",
+  "Cold boot the camera (battery out for 10 seconds), then turn it on with the Still/Movie/S&Q switch on stills.",
+  "USB Connection Mode: Mass Storage. When the camera shows its USB connection prompt, choose Mass Storage there.",
+  "Never power the camera off during the apply; afterwards unplug the cable and switch to movie."
+ ]
+}

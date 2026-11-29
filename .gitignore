@@ -3,6 +3,8 @@ windows/.venv/
 macos/.venv/
 linux/.venv/
 windows/camera_private/
+desktop/dist/
+desktop/build/
 __pycache__/
 *.pyc
 *.log

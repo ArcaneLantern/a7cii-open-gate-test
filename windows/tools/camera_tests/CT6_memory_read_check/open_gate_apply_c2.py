@@ -8,7 +8,9 @@ Temporary. Everything goes into the camera's memory only; nothing is written to 
 removes it and the camera is stock again.
 
 This script sends nothing to the camera itself. It runs pinned steps of c2_level_run.py (the A7 IV runner with the A7C II
-libraries) in order and checks each result before going on.
+libraries) in order and checks each result before going on. Since 2026-11-29 every step of an apply goes in ONE USB session
+(one_session.py, as the A7 IV kit): one connection, no unplugging between steps; the session stops at the first step that is not
+done. --replug gives the earlier way (one USB session per step, with an unplug and replug in between); --putback always goes that way.
 
   (default)   a 3840x2560 file in XAVC HS 4K or XAVC S 4K at 24p (PAL: XAVC S 4K at 25p), with the rear screen at 3:2 and the
               C2 key stepping the preview 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 in movie mode, focus frames kept:
@@ -27,8 +29,10 @@ libraries) in order and checks each result before going on.
 NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of image records serves both 24p (mode 0x8c0) and 25p
 (mode 0x880); only step 2 differs.
 
+    --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
     --selftest   run each step's own self-test on a simulated camera. Nothing is sent.
+                 Both also run the whole plan as ONE session on the simulated camera (not with --replug or --putback).
 """
 import argparse
 import hashlib
@@ -226,7 +230,57 @@ def run_step(n, total, level, design, sha, facts_key, what, firmware, clear):
     return ok, text, got
 
 
-def offline(mode, steps):
+def one_session_modules():
+    """The A7 IV runner pointed at the A7C II (c2_level_run.install(): its designs and pins, firmware 2.01, the canned helper on the
+    simulated camera), CT1 and the engine, in this process (the phone app has them already, with its own USB patches)."""
+    import one_session as osn
+    if REMOVE_LIBRARY:                                   # --remove-library: as each step's run would have been told
+        P.EXTRA_LIBS[REMOVE_LIBRARY] = "the file named with --remove-library"
+    P.install()
+    P.c.use_pmca()
+    return P.c, P.R, osn
+
+
+def one_session_apply(steps, shown, family, clear):
+    """Every step in ONE USB session (one_session.py): one connection, no replug. Stops at the first step that is not done."""
+    try:
+        ready = wait_for_drive(first=True)
+    except KeyboardInterrupt:
+        ready = False
+    if not ready:
+        say()
+        say("STOPPED: the camera did not show as a USB drive. Nothing was sent.")
+        raise SystemExit(1)
+    c, R, osn = one_session_modules()
+    ad = osn.DesignAdapter(R, c, name="one_session_%dsteps" % len(steps))
+    libs = osn.libraries(steps, ad)
+    say()
+    say("All %d steps in ONE USB connection (no replug). Each library is the pinned one; the session stops at the first step that is" % len(steps))
+    say("not done. Before it, the whole plan runs on the simulated camera, and each library passes its own refusals and self-test.")
+    res = osn.run_live(steps, libs, ad, shown, first_clear=clear, record={"which": "one_session", "family": family, "model": P.MODEL})
+    rec = res.get("one_session") or {}
+    for n, e in enumerate(rec.get("steps", []), 1):
+        say("Step %d: %s." % (n, e.get("text")))
+    if rec.get("done") == len(steps):
+        return
+    n = rec.get("stopped_at")
+    say()
+    say("STOPPED %s: %s." % ("at step %d" % n if n else "before the first step", res.get("one_session_stop") or "see the lines above"))
+    done = rec.get("done", 0)
+    if done:
+        say("Steps 1 to %d are in the camera's memory, the rest are not. Do not record like this." % done)
+        say(COLD_BOOT + " Then start again from the list at the top. Please send the newest folders in camera_private.")
+    else:
+        say("Nothing of this apply was completed.")
+        if n == 1:
+            say("Step 1 only works straight after a cold boot with the camera on stills, before movie mode has been used.")
+        if n and n > 1:
+            say("If the camera does not take a second library in one session, run this again after a cold boot with --replug.")
+        say("Please send the newest folders in camera_private.")
+    raise SystemExit(1)
+
+
+def offline(mode, steps, one=True):
     check_libraries(steps)
     say("The %d pinned libraries are present and have the pinned hashes." % len(steps))
     for n, (level, design, sha, _, what) in enumerate(steps, 1):
@@ -241,6 +295,18 @@ def offline(mode, steps):
             raise SystemExit("STOP: step %d's %s failed:\n%s" % (n, mode, r.stderr[-800:]))
     say()
     say("All %d steps passed their %s. Nothing was sent to any device." % (len(steps), mode.lstrip("-")))
+    if one:                                              # the live apply's way: the whole plan in ONE session on the simulated camera
+        c, R, osn = one_session_modules()
+        ad = osn.DesignAdapter(R, c)
+        libs = osn.libraries(steps, ad)
+        good, bad = osn.selftest(steps, libs, ad)
+        for line in good:
+            say("PASS  one session: " + line)
+        for line in bad:
+            say("FAIL  one session: " + line)
+        if bad:
+            raise SystemExit("STOP: the one-session self-test failed. Nothing was sent to any device.")
+        say("The %d steps in ONE session on the simulated camera: every check passed. Nothing was sent to any device." % len(steps))
 
 
 def putback_steps(steps):
@@ -255,7 +321,10 @@ def main():
     ap.add_argument("--no-meta", action="store_true", help="the encoder step without the MP4 header size: the headers say 3840x2160 as the camera's own (4K: ogfile2560_hs_s_c2_v1; 5.7K: ogfile57r300_c2_v1)")
     ap.add_argument("--no-cycle", action="store_true", help="leave out the C2 preview cycle: C2 keeps its own function in movie mode")
     ap.add_argument("--no-lcd32", action="store_true", help="leave out the rear-screen steps: live view squeezed in a 16:9 letterbox")
-    ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2)")
+    ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
+                                                           "one USB session per step, with a replug in between")
+    ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
+                                                          "cable in between. Without it every step goes in ONE USB session (since 2026-11-29)")
     ap.add_argument("--ntsc", action="store_true", help="the camera's NTSC/PAL Selector is on NTSC (24p); without --ntsc or --pal the script asks")
     ap.add_argument("--pal", action="store_true", help="the camera's NTSC/PAL Selector is on PAL (25p, XAVC S 4K): step 2 is the design for drive mode 0x880")
     ap.add_argument("--dry-run", action="store_true", help="show what each step would send, on a simulated camera; nothing is sent")
@@ -280,9 +349,10 @@ def main():
         steps = [ENC_57 if x in (ENC_57_300, ENC_57_META) else x for x in steps]
     if args.ntsc and args.pal:
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
+    replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
     if args.dry_run or args.selftest:
         steps = for_family(steps, "PAL" if args.pal else "NTSC")
-        return offline("--dry-run" if args.dry_run else "--selftest", putback_steps(steps) if args.putback else steps)
+        return offline("--dry-run" if args.dry_run else "--selftest", putback_steps(steps) if args.putback else steps, one=not replug)
 
     say(st["title"] if not args.putback else "Put back the open-gate state of the Sony A7C II, step by step")
     say("-" * 78)
@@ -296,7 +366,8 @@ def main():
     say("THIS HAS NOT BEEN RUN ON AN A7C II YET. It is the A7 IV's working state rebuilt for the A7C II's firmware 2.01. Every step")
     say("checks that the camera's memory holds exactly the A7C II 2.01 stock bytes before it writes, and writes nothing otherwise.")
     say()
-    say("This writes TEMPORARY settings into the camera's memory, in %d steps. Nothing is" % len(steps))
+    say("This writes TEMPORARY settings into the camera's memory, in %d steps (%s). Nothing is" % (
+        len(steps), "one USB session per step, with a replug in between" if replug else "all in ONE USB session"))
     say("written to flash. A cold boot (battery out for 10 seconds) removes all of it.")
     say()
     if not args.putback:
@@ -329,7 +400,9 @@ def main():
         raise SystemExit("Not confirmed. Nothing was sent.")
 
     clear = last_result_sha()
-    for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+    if not replug:
+        one_session_apply(steps, shown, family, clear)
+    for n, (level, design, sha, facts_key, what) in enumerate(steps if replug else (), 1):
         try:
             ready = wait_for_drive(first=(n == 1))
         except KeyboardInterrupt:
