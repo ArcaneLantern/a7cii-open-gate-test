@@ -1,8 +1,8 @@
 {
  "format": 1,
  "kit": "A7C II",
- "title": "A7C II open gate (kit 0.8)",
- "version": "0.8",
+ "title": "A7C II open gate (kit 0.9)",
+ "version": "0.9",
  "subtitle": "Firmware 2.01 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/open_gate_apply_c2.py",
  "sessions": "windows/camera_private",
@@ -83,7 +83,7 @@
     "--dsq-menu"
    ],
    "default": false,
-   "text": "One more step after the rear-screen step: MENU > Display Option > De-Squeeze Display (the item Sony hides on the A7C II) with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1 (1.7x) and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees, in movie and on stills (one setting for both), on any custom key. If Sony's own hidden De-Squeeze setting is on, the first choice turns it Off through Sony's own code (normally it is Off; that setting is kept). With a put back: the menu is put back first (choose 3:2 in it before). Not with the rear screen left out. NOT YET RUN ON AN A7C II."
+   "text": "One more step after the rear-screen step: MENU > Display Option > De-Squeeze Display (the item Sony hides on the A7C II) with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1 (1.7x) and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees, in movie and on stills (one setting for both), on any custom key. If Sony's own hidden De-Squeeze setting is on, the first choice turns it Off through Sony's own code (normally it is Off; that setting is kept). With a put back: the menu is put back first (choose 3:2 in it before). Not with the rear screen left out. A user reports it working on an A7C II."
   },
   {
    "name": "C2 key preview cycle",

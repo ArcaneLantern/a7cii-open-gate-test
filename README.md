@@ -1,12 +1,18 @@
-# A7C II open gate: field test kit (UNTESTED)
+# A7C II open gate: field test kit
 
 For the Sony A7C II (ILCE-7CM2) on firmware **2.01**. A port of the A7 IV open-gate kit (a7iv-open-gate-test).
 Writes **temporary settings** into the camera's memory **only**; a cold boot (battery out for 10 seconds) returns it to stock.
 
-> **Nothing in this kit has run on an A7C II yet.** Every step is the A7 IV's working step, rebuilt for the A7C II's firmware:
-> the same tables found at the A7C II's addresses and checked byte for byte, and each library run against a model of the A7C II.
-> Each step first checks that the camera's memory holds exactly the A7C II 2.01 stock bytes and writes nothing otherwise.
-> First testers: please send the `camera_private` folders and say what the camera did.
+> **What has run on an A7C II so far:**
+>
+> - a contributor's camera recorded the 4K and 5.7K open gate through the Linux launchers (field runs 7 and 12, 2026-11-25);
+> - a user reports that the De-Squeeze Display menu (`--dsq-menu`, kit 0.8) works (2026-11-29);
+> - on a camera that shows Ver. 2.01 but runs another software build, step 4 refused and nothing was written (see the end of this page).
+>
+> Every step is the A7 IV's working step, rebuilt for the A7C II's firmware: the same tables found at the A7C II's addresses and
+> checked byte for byte, and each library run against a model of the A7C II. Each step first checks that the camera's memory holds
+> exactly the A7C II 2.01 stock bytes and writes nothing otherwise. Testers: please send the `camera_private` folders and say what
+> the camera did.
 
 ## What it does
 
@@ -42,7 +48,7 @@ Options (add them after the launcher name in a command window): `--ntsc`, `--pal
 (the De-Squeeze Display menu), `--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own
 MP4 headers), `--replug` (one USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing). The put-back
 launchers also put the C2 cycle back if it is applied (`--no-cycle` skips that); with `--dsq-menu` they put the menu back first.
-Every launcher shows the kit's version when it starts (kit 0.8).
+Every launcher shows the kit's version when it starts (kit 0.9).
 
 ### The De-Squeeze Display menu (kit 0.8, `--dsq-menu`)
 
@@ -64,9 +70,10 @@ movie or stills, page Display Option). That includes C2, instead of the C2 previ
 - One camera setting can change: if Sony's own hidden De-Squeeze Display setting is on, the first choice turns it Off through Sony's
   own code, as its menu would. It is normally Off already, and that one setting is kept after a cold boot.
 
-**Not yet run on an A7C II.** It is built from the A7C II's own firmware files and checked offline: Sony's menu code runs with the
-step's changes in an emulator, the code that sets the preview is emulated, and the write library runs against a model of the camera.
-The A7 IV's build with seven choices works on an A7 IV. If the menu step stops, the steps before it stay applied and record as usual.
+**It works on an A7C II:** a user reports the menu working (2026-11-29, kit 0.8). It is built from the A7C II's own firmware files
+and was checked offline before that: Sony's menu code runs with the step's changes in an emulator, the code that sets the preview is
+emulated, and the write library runs against a model of the camera. If the menu step stops, the steps before it stay applied and
+record as usual. Reports of what each choice shows (movie and stills, the V choices, a custom key) are still welcome.
 
 ### One USB connection for the whole apply (since 2026-11-29)
 
@@ -120,6 +127,8 @@ by `linux/flake.lock`) brings the same shell. Then run a launcher, e.g. `linux/o
 driver need admin rights. No driver is installed. The sessions are in `windows/camera_private`, as on Windows and macOS.
 
 ## Android
+
+**App 0.9 (2026-11-29): USB fix.** The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet. Also in 0.9 (2026-11-30, with kit 0.9): the screen's notes say what has run on A7C II cameras, and the De-Squeeze menu option that it works.
 
 **App 0.8 (2026-11-29):** the *De-Squeeze Display menu* box adds `--dsq-menu` to Apply, Put back and Dry run, as on the PC. It
 needs *Rear screen 3:2*, and the Self-test button also runs the 4K apply with the menu as one simulated session.

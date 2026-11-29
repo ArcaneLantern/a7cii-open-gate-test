@@ -1,8 +1,10 @@
 """Apply an open-gate state to a Sony A7C II (ILCE-7CM2, firmware 2.01) for this power-on. (A7C II port of open_gate_apply.py, 2026-11-24)
 
-UNTESTED ON AN A7C II. Every step is the A7 IV's proven step (open_gate_apply.py), rebuilt for the A7C II's firmware: the same tables
+A FIELD TEST KIT. Every step is the A7 IV's proven step (open_gate_apply.py), rebuilt for the A7C II's firmware: the same tables
 found at the A7C II's addresses, checked byte for byte, and each library run against a model A7C II (helper_c2/emu_c2_write.py).
-Nothing of it has run on an A7C II yet.
+On A7C II cameras so far (2026-11-30): a contributor's camera recorded the 4K and the 5.7K state through the Linux launchers (field runs
+7 and 12, 2026-11-25); a user reports that the De-Squeeze Display menu (--dsq-menu, kit 0.8) works (2026-11-29); a tester's camera that
+shows Ver. 2.01 but runs another software build refused step 4 (nothing written; --collect reads such a camera).
 
 Temporary. Everything goes into the camera's memory only; nothing is written to flash. A cold boot (battery out for 10 seconds)
 removes it and the camera is stock again.
@@ -36,7 +38,7 @@ done. --replug gives the earlier way (one USB session per step, with an unplug a
               memory (appFw.so's menu tables, through /proc/self/mem) plus a small code block that sets the preview lines step 5 sets up,
               so it needs step 5 (not with --no-lcd32). With --putback, --dsq-menu puts the menu back first (level 38): choose 3:2 in the
               menu before that, as step 5's put back needs the 3:2 lines. Built and emulated on the A7C II's own code (Sony's menu code in
-              Unicorn); NOT YET RUN ON AN A7C II (the A7 IV's build with seven choices works on an A7 IV).
+              Unicorn); WORKS ON AN A7C II: a user reports it working (2026-11-29, kit 0.8).
               One camera setting can change: if Sony's own (hidden) De-Squeeze Display setting is on, the first choice turns it Off
               through Sony's own code, as its menu would (normally it is Off already). That setting is kept after a cold boot.
 
@@ -108,12 +110,12 @@ BOTH = "XAVC HS 4K or XAVC S 4K"
 SCREEN = [LCD_32] + ([CYCLE] if CYCLE else [])
 STATES = {
     "default": {"steps": [DMM, PIC, OUT_2560, ENC_HS_S_META] + SCREEN, "formats": BOTH, "size": "3840x2560",
-                "title": "Open gate for the Sony A7C II: a 3840x2560 recording of the whole 3:2 sensor area (UNTESTED on an A7C II)",
+                "title": "Open gate for the Sony A7C II: a 3840x2560 recording of the whole 3:2 sensor area (field test kit)",
                 "notes": ["The rear screen shows the whole picture at 3:2 while shooting; every 16:9 picture on the rear screen fills it too. The file is",
                           "3840x2560 and plays back in the camera at 3:2. Its MP4 headers say 3840x2560 (editors show 3:2 without a remux).",
                           "Sony's own XML block in the file still says 3840x2160, 16:9 (as on the A7 IV). --no-meta: headers say 3840x2160."]},
     "real57": {"steps": [DMM, PIC_57N, OUT_57, ENC_57_META] + SCREEN, "formats": "XAVC HS 4K", "size": "5760x3840",
-               "title": "Open gate for the Sony A7C II: a real 5760x3840 recording of the whole 3:2 sensor area (UNTESTED on an A7C II)",
+               "title": "Open gate for the Sony A7C II: a real 5760x3840 recording of the whole 3:2 sensor area (field test kit)",
                "notes": ["The file is 5760x3840 with real detail (on the A7 IV: F906). Its MP4 headers say 5760x3840 (Sony's XML block still 3840x2160).",
                          "I and P pictures only (no duplicate frames) and the first picture shown, as the A7 IV's 5.7K step. It does not play in the camera.",
                          "--no-meta gives the earlier step (headers 3840x2160, B pictures).",
@@ -437,8 +439,9 @@ def main():
     if family == "PAL":
         formats = "XAVC S 4K"
     say()
-    say("THIS HAS NOT BEEN RUN ON AN A7C II YET. It is the A7 IV's working state rebuilt for the A7C II's firmware 2.01. Every step")
-    say("checks that the camera's memory holds exactly the A7C II 2.01 stock bytes before it writes, and writes nothing otherwise.")
+    say("A FIELD TEST KIT: the A7 IV's working state rebuilt for the A7C II's firmware 2.01. On A7C II cameras so far: the 4K and 5.7K")
+    say("states recorded on a contributor's camera, and a user reports the De-Squeeze Display menu works. Every step checks that the")
+    say("camera's memory holds exactly the A7C II 2.01 stock bytes before it writes, and writes nothing otherwise.")
     say()
     say("This writes TEMPORARY settings into the camera's memory, in %d steps (%s). Nothing is" % (
         len(steps), "one USB session per step, with a replug in between" if replug else "all in ONE USB session"))
@@ -457,7 +460,7 @@ def main():
             say("     For the C2 preview cycle nothing needs setting: in movie mode the C2 key itself is taken over (whatever it is")
             say("     assigned to); in stills C2 works as before.")
         if DSQ_MENU in steps:
-            say("     The last step adds the De-Squeeze Display menu item (NOT YET RUN ON AN A7C II). Nothing needs setting for it; if it")
+            say("     The last step adds the De-Squeeze Display menu item (a user reports it working). Nothing needs setting for it; if it")
             say("     stops, the steps before it stay applied and work without it.")
         say("  4. Connect the USB cable. USB Connection Mode: Mass Storage.")
         say()
@@ -542,7 +545,7 @@ def main():
             say("     does nothing until 3:2, 2:1 or 2.39:1 is chosen in the menu.")
     say("  3. Record a few seconds in %s at %s, stop, and play the clip back. The file should be %s." % (formats, rate, size))
     say()
-    say("Please report (this is the first A7C II run): does it record; the clip's size and frame rate (MediaInfo); does the picture")
+    say("Please report (a field test): does it record; the clip's size and frame rate (MediaInfo); does the picture")
     say("show the whole sensor height (compare with a photo); the rear screen in movie mode; what C2 does; anything odd.")
     if DSQ_MENU in steps:
         say("  - The De-Squeeze menu: is the item there (movie and stills), what each choice shows on the rear screen, and does a custom")

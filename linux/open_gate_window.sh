@@ -1,7 +1,7 @@
 #!/bin/bash
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.sh first.
 # Needs tkinter: Debian/Ubuntu python3-tk, Fedora python3-tkinter, Arch tk.
-VERSION="0.8"
+VERSION="0.9"
 printf '\033]0;%s\007' "A7C II window - kit $VERSION"
 echo "==== A7C II window, kit $VERSION ===="
 cd "$(dirname "$0")" || exit 1

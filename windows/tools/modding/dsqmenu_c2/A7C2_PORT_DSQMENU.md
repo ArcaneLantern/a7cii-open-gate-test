@@ -1,12 +1,19 @@
 # A7C II 2.01: porting the De-Squeeze Display menu (`dsqmenu_v7`): survey and plan
 
-**Status (2026-11-29): M0, M1, M2 and M3 DONE (findings F1257, F1258, F1261, F1262). The design `dsqmenu_c2_v1` and its three CT6
-libraries are built and emulated: the block (245 cases), Sony's own A7C II menu code with the real sites and block (18 checks), the helper
-levels on a model of the A7C II's process (89 checks). Since kit 0.8 they are in the A7C II kit: `open_gate_apply_c2.py --dsq-menu`, two
-launchers, a box in the window and in the app (0.8). Nothing run on a camera.** The owner: "Can you port the new desqueeze menu options to
-the A7cii repo? and make the C2 button a toggable option (its currently not working for the A7cii, hence user can remap the desqueeze menu
-to any button)"; then "Yes, start M0", "Yes, start M1", "Yes, start M2", "Yes, start M3". M1 corrected two M0 rows (the custom-key table
-and its Display Option slot; see the M1 section). The survey after the M0 section is kept as written.
+**Status (2026-11-30): WORKS ON AN A7C II (F1264): a user reports the menu working (kit 0.8, relayed by the owner on 2026-11-29: "A7cii
+desqueeze menu - user says it is working"). It worked the first time on a camera. M0, M1, M2 and M3 are DONE (findings F1257, F1258,
+F1261, F1262).**
+
+- The design `dsqmenu_c2_v1` and its three CT6 libraries are built and emulated: the block (245 cases), Sony's own A7C II menu code with
+  the real sites and block (18 checks), the helper levels on a model of the A7C II's process (89 checks).
+- Since kit 0.8 they are in the A7C II kit: `open_gate_apply_c2.py --dsq-menu`, two launchers, a box in the window and in the app.
+- Since kit 0.9 the kit's texts say it works.
+- Not reported yet: which choices, stills or movie, a custom key, PC or phone, `--cycle`.
+
+The owner: "Can you port the new desqueeze menu options to the A7cii repo? and make the C2 button a toggable option (its currently not
+working for the A7cii, hence user can remap the desqueeze menu to any button)"; then "Yes, start M0", "Yes, start M1", "Yes, start M2",
+"Yes, start M3". M1 corrected two M0 rows (the custom-key table and its Display Option slot; see the M1 section). The survey after the
+M0 section is kept as written.
 
 ## M3 result: the kit, 0.8 (F1262)
 
