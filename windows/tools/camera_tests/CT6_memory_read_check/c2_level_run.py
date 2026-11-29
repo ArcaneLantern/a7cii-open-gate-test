@@ -55,6 +55,12 @@ PINS = {
     # the C2 preview routine in appFw.so (build/build_lcdcycle_c2.py; its cave is in .rela.dyn: modding/A7C2_PORT_LCDCYCLE.md)
     (19, "lcdcycle_c2_v1"): "15f0bcacb624779a3009c83f67ff732b87fcb4da5d0c39359db9d9cd35c3b1a3",
     (20, "lcdcycle_c2_v1"): "c5006d19529ad9bc30c7216dd4e5f02695bc8f01a509a0ec7caf21f434f5a212",
+    # 2026-11-29, M2 of modding/A7C2_PORT_DSQMENU.md: the De-Squeeze Display menu (the A7 IV's dsqmenu_v7: nine choices, movie and stills, a
+    # custom key), design dsqmenu_c2_v1 from build/build_dsqmenu_pp.py --build a7c2_201; levels 36 (check, read-only), 37 (apply), 38 (put
+    # back), built from the unchanged helper/readcheck.c by helper_pp/build_pp.sh, emulated by helper_pp/emu_pb_pp.py. Not run on a camera.
+    (36, "dsqmenu_c2_v1"): "45efddcdf873528487fb5c83e0c6679c25a7787713cd0c1c597d4e8663416649",
+    (37, "dsqmenu_c2_v1"): "b4ba9b212ae5092af055b3762d780b96ce2202cf22ec6d3240dda3b1a96fd5e3",
+    (38, "dsqmenu_c2_v1"): "28b68dbbe5a0c438309fa27c0a42cdfa57ec4b036baf26e7a1cec79fdc32dc53",
 }
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the

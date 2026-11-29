@@ -19,6 +19,7 @@ Writes **temporary settings** into the camera's memory **only**; a cold boot (ba
 | Pictures | as the camera's | I and P only (no duplicate frames), first picture shown |
 | Rear screen | 3:2, whole picture, focus frames drawn | the same |
 | De-squeeze preview | optional (`--cycle`): **C2** in movie mode: 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 | the same |
+| De-Squeeze Display menu | optional (`--dsq-menu`, kit 0.8): nine choices in movie and stills, on any custom key (below) | the same |
 
 The A7C II has no C3 key, so the preview key is **C2**. Since kit 0.6 (2026-11-29) the C2 preview cycle is an option, off by default,
 because it has been reported not to work on the A7C II: without it C2 keeps its own function. Add `--cycle` to a launcher, or tick
@@ -31,15 +32,41 @@ it. Check a file with MediaInfo (Width/Height), not ffprobe, which reads the str
 the camera's own headers (3840x2160). 5.7K files do not play back in the camera.
 
 - `windows/open_gate_4k.cmd`, `windows/open_gate_5.7k.cmd`: apply. `windows/open_gate_putback_4k.cmd`, `..._5.7k.cmd`: put back step by step (a cold boot does the same).
-- `macos/*.command`: the same four on a Mac.
-- `linux/*.sh`: the same four on Linux.
-- `windows/open_gate_window.cmd`, `macos/open_gate_window.command`, `linux/open_gate_window.sh`: the same four in a window (below).
+- `windows/open_gate_4k_dsq_menu.cmd`, `windows/open_gate_putback_4k_dsq_menu.cmd`: the 4K state with the De-Squeeze Display menu, and its put back (kit 0.8).
+- `macos/*.command`: the same launchers on a Mac.
+- `linux/*.sh`: the same launchers on Linux.
+- `windows/open_gate_window.cmd`, `macos/open_gate_window.command`, `linux/open_gate_window.sh`: the same in a window (below).
 - `android/A7CII-OpenGate.apk`: the phone app (USB-C to the camera), when published.
 
-Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--cycle` (the C2 preview cycle),
-`--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own MP4 headers), `--replug` (one
-USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing). The put-back launchers also put the C2 cycle
-back if it is applied (`--no-cycle` skips that). Every launcher shows the kit's version when it starts (kit 0.6).
+Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--cycle` (the C2 preview cycle), `--dsq-menu`
+(the De-Squeeze Display menu), `--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own
+MP4 headers), `--replug` (one USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing). The put-back
+launchers also put the C2 cycle back if it is applied (`--no-cycle` skips that); with `--dsq-menu` they put the menu back first.
+Every launcher shows the kit's version when it starts (kit 0.8).
+
+### The De-Squeeze Display menu (kit 0.8, `--dsq-menu`)
+
+The A7 IV kit's De-Squeeze Display menu, ported to the A7C II. One more step at the end of an apply (after the rear-screen step)
+makes **MENU > Display Option > De-Squeeze Display** appear. Sony hides that item on the A7C II; the step shows it with nine
+preview choices:
+
+- **3:2** (normal lens), **2:1** (1.33x anamorphic), **2.25:1** (1.5x), **2.39:1** (1.6x), **2.55:1** (1.7x);
+- **1.33V / 1.5V / 1.6V / 1.7V** for an anamorphic lens turned 90 degrees (bars left and right).
+
+It works in movie **and** on stills, with one setting for both, and it can go on **any custom key** (MENU > Setup > Custom Key,
+movie or stills, page Display Option). That includes C2, instead of the C2 preview cycle. Only the preview changes; the file does not.
+
+- It needs the rear-screen step, so it does not go with `--no-lcd32`.
+- It goes with `--cycle`: C2 then still steps 3:2 / 2:1 / 2.4:1 in movie. After any other menu choice a C2 press does nothing until
+  3:2, 2:1 or 2.39:1 is chosen in the menu.
+- In the window and the app it is the *De-Squeeze Display menu* box.
+- Before a put back without a cold boot: choose 3:2 in the menu, then put back with `--dsq-menu`. The menu's put back goes first.
+- One camera setting can change: if Sony's own hidden De-Squeeze Display setting is on, the first choice turns it Off through Sony's
+  own code, as its menu would. It is normally Off already, and that one setting is kept after a cold boot.
+
+**Not yet run on an A7C II.** It is built from the A7C II's own firmware files and checked offline: Sony's menu code runs with the
+step's changes in an emulator, the code that sets the preview is emulated, and the write library runs against a model of the camera.
+The A7 IV's build with seven choices works on an A7 IV. If the menu step stops, the steps before it stay applied and record as usual.
 
 ### One USB connection for the whole apply (since 2026-11-29)
 
@@ -54,7 +81,8 @@ read", cold boot it and apply again with `--replug`, and please send the `camera
 ### The desktop window
 
 `windows/open_gate_window.cmd` (Windows), `macos/open_gate_window.command` (macOS) and `linux/open_gate_window.sh` (Linux) open a
-window with a button for each of the four launchers, the NTSC / PAL choice, the "Replug between steps" box, the extra options, and
+window with a button for each of the four launchers and Read camera info, the NTSC / PAL choice, the "De-Squeeze Display menu",
+"C2 key preview cycle" and "Replug between steps" boxes, the extra options, and
 Self-test / Dry run buttons (these send nothing). It runs the same apply script with the same arguments as the launchers, shows the
 command line and the output, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
 password once, for the same reason the launchers do. Run the setup script first; it needs Python with Tk (python.org's installer has
@@ -93,6 +121,9 @@ driver need admin rights. No driver is installed. The sessions are in `windows/c
 
 ## Android
 
+**App 0.8 (2026-11-29):** the *De-Squeeze Display menu* box adds `--dsq-menu` to Apply, Put back and Dry run, as on the PC. It
+needs *Rear screen 3:2*, and the Self-test button also runs the 4K apply with the menu as one simulated session.
+
 **App 0.6 (2026-11-29):** the *C2 key preview cycle* box (off by default) is now the only way the app adds the C2 cycle, as `--cycle`
 on the PC; unticked, C2 keeps its own function.
 
@@ -105,7 +136,8 @@ step goes in one connection; tick "Replug between steps" for the old way. Not ru
 
 Does each step say DONE; does it record; the clip's size and frame rate (MediaInfo); does the picture show the whole sensor height
 (compare with a photo of the same scene); the rear screen in movie mode; what C2 does; whether switching the camera off and on
-removes the settings; anything odd. Zip and send the newest folders in `windows/camera_private`.
+removes the settings; anything odd. With `--dsq-menu`: is the De-Squeeze Display item there (movie and stills), what each choice
+shows on the rear screen, and does a custom key set to it open the choices. Zip and send the newest folders in `windows/camera_private`.
 
 ## If step 4 stops: "lm guard ... is not as in the file"
 

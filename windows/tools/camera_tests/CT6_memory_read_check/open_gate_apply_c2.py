@@ -28,6 +28,17 @@ done. --replug gives the earlier way (one USB session per step, with an unplug a
   --cycle adds step 6 (an option since 2026-11-29: the owner reports the C2 cycle does not work on the A7C II, so by default C2 keeps
   its own function); --no-cycle leaves it out (the default; with --putback it skips putting step 6 back); --no-lcd32 leaves steps 5 and
   6 out. --putback puts step 6 back too, unless --no-cycle (a camera without it reports nothing to do for it).
+  --dsq-menu (2026-11-29, kit 0.8): THE DE-SQUEEZE DISPLAY MENU, the A7 IV kit's (dsqmenu_v7) ported to the A7C II as dsqmenu_c2_v1, one
+              more step at the end (level 37, after step 5 and the cycle if any): MENU > Display Option > De-Squeeze Display offers 3:2,
+              2:1, 2.25:1, 2.39:1, 2.55:1 and, for an anamorphic lens turned 90 degrees, 1.33V / 1.5V / 1.6V / 1.7V, in movie AND on
+              stills (one setting for both previews), and it can go on a custom key (movie or stills; any key, so also instead of the C2
+              cycle). Sony hides its own De-Squeeze Display on the A7C II; the step shows the item with these nine choices. Main-processor
+              memory (appFw.so's menu tables, through /proc/self/mem) plus a small code block that sets the preview lines step 5 sets up,
+              so it needs step 5 (not with --no-lcd32). With --putback, --dsq-menu puts the menu back first (level 38): choose 3:2 in the
+              menu before that, as step 5's put back needs the 3:2 lines. Built and emulated on the A7C II's own code (Sony's menu code in
+              Unicorn); NOT YET RUN ON AN A7C II (the A7 IV's build with seven choices works on an A7 IV).
+              One camera setting can change: if Sony's own (hidden) De-Squeeze Display setting is on, the first choice turns it Off
+              through Sony's own code, as its menu would (normally it is Off already). That setting is kept after a cold boot.
 
 NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of image records serves both 24p (mode 0x8c0) and 25p
 (mode 0x880); only step 2 differs.
@@ -61,7 +72,8 @@ KEY = "C2"
 
 
 def step(level, design, what):
-    facts = {5: "level56", 6: "level56", 13: "level1314", 14: "level1314", 16: "level1617", 17: "level1617", 19: "level1920", 20: "level1920"}[level]
+    facts = {5: "level56", 6: "level56", 13: "level1314", 14: "level1314", 16: "level1617", 17: "level1617", 19: "level1920", 20: "level1920",
+             36: "level3638", 37: "level3638", 38: "level3638"}[level]
     return (level, design, P.PINS[(level, design)], facts, what)
 
 
@@ -80,6 +92,15 @@ ENC_HS_S_META = step(19, "ogfile2560_hs_s_c2_v2", "the encoder side for XAVC HS 
 ENC_57_META = step(19, "ogfile57r300m1_c2_v4", "the encoder side for 5760x3840 at 300 Mbps on the 100M settings, I and P pictures only, the MP4 headers saying 5760x3840")
 LCD_32 = step(16, "lcdfill_c2_v2", "the rear screen at 3:2 with the focus frames")
 CYCLE = step(19, "lcdcycle_c2_v1", "the C2 key steps the rear-screen preview 3:2 -> 2:1 -> 2.4:1 -> 3:2 in movie mode") if (19, "lcdcycle_c2_v1") in P.PINS else None
+# 2026-11-29 (kit 0.8; the owner: "port the new desqueeze menu options to the A7cii repo"): the A7 IV's De-Squeeze Display menu (dsqmenu_v7)
+# as dsqmenu_c2_v1 (modding/A7C2_PORT_DSQMENU.md, F1261). Level 37 applies it, 38 puts it back (putback_steps). It drives the preview lines
+# step 5 (lcdfill_c2_v2) sets up, so it goes last and needs step 5; with --cycle the cycle's words are the menu's own (asserted at build).
+DSQ_MENU = (step(37, "dsqmenu_c2_v1", "the De-Squeeze Display menu item: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V in movie "
+                 "and on stills, and a custom key (dsqmenu_c2_v1)") if (37, "dsqmenu_c2_v1") in P.PINS else None)
+MENU_LINES = ["     MENU > Display Option > De-Squeeze Display (movie or stills; the item Sony hides on the A7C II): 3:2, 2:1, 2.25:1, 2.39:1,",
+              "     2.55:1 (1.7x), and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees (bars left and right). One setting",
+              "     for both: a choice sets the movie and the stills preview. To put it on a key: MENU > Setup > Custom Key (movie or stills),",
+              "     any key, page Display Option. A custom key stays assigned after a cold boot but then does nothing."]
 PAL = {"ogsq_c2_v1": step(5, "ogsq880_c2_v1", "the full-height picture, every sensor row, in drive mode 0x880 (camera set to PAL, 25p)"),
        "og57n_c2_v1": step(5, "og57n880_c2_v1", "the full-height picture, 5760x3840 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p)")}
 RATE = {"NTSC": "24p", "PAL": "25p"}
@@ -270,6 +291,9 @@ def one_session_apply(steps, shown, family, clear):
     say()
     say("STOPPED %s: %s." % ("at step %d" % n if n else "before the first step", res.get("one_session_stop") or "see the lines above"))
     done = rec.get("done", 0)
+    if n and DSQ_MENU is not None and steps[n - 1] == DSQ_MENU and done == n - 1:
+        menu_hint(DSQ_MENU, n, res.get("one_session_stop") or "")
+        raise SystemExit(1)
     if done:
         say("Steps 1 to %d are in the camera's memory, the rest are not. Do not record like this." % done)
         say(COLD_BOOT + " Then start again from the list at the top. Please send the newest folders in camera_private.")
@@ -313,8 +337,26 @@ def offline(mode, steps, one=True):
 
 
 def putback_steps(steps):
-    """The reverse of an apply: each step's other level (5->6, 13->14, 16->17, 19->20), in reverse order."""
+    """The reverse of an apply: each step's other level (5->6, 13->14, 16->17, 19->20, 37->38), in reverse order (the menu's put back first)."""
     return [(lv + 1, d, P.PINS[(lv + 1, d)], f, "put back: " + w) for lv, d, _, f, w in reversed(steps)]
+
+
+def menu_hint(st, n, why=""):
+    """What to say when the menu step, its put back or the screen step's put back stops (--dsq-menu, 2026-11-29). st: the step that stopped;
+    why: its stop text."""
+    level, design = st[0], st[1]
+    if design == "dsqmenu_c2_v1" and level == 37:
+        say("Steps 1 to %d (the open gate and the rear screen) are in place and work without the menu: record as usual. Only the" % (n - 1))
+        say("De-Squeeze Display menu step did not complete (its result is in the lines above). Please send the newest folders in")
+        say("camera_private. To try the menu again: cold boot, then run the whole apply again.")
+        if "UNDO" in why.upper():
+            say("Its undo did NOT complete: do not use the De-Squeeze Display item or a key set to it in this power-on. The menu tables")
+            say("do not take part in recording. " + COLD_BOOT)
+    elif design == "dsqmenu_c2_v1" and level == 38:
+        say("Nothing after the menu's put back was run. To be sure of the camera's state: " + COLD_BOOT)
+    elif level == 17:
+        say("If the De-Squeeze menu (--dsq-menu) was applied in this power-on: choose 3:2 in it (MENU > Display Option > De-Squeeze")
+        say("Display), then run this put back again with --dsq-menu (the menu's put back goes first). Or: " + COLD_BOOT)
 
 
 def collect_main(argv):
@@ -339,6 +381,10 @@ def main():
     ap.add_argument("--no-cycle", action="store_true", help="without the C2 preview cycle: C2 keeps its own function in movie mode (the default; "
                                                             "with --putback: do not put step 6 back)")
     ap.add_argument("--no-lcd32", action="store_true", help="leave out the rear-screen steps: live view squeezed in a 16:9 letterbox")
+    ap.add_argument("--dsq-menu", action="store_true", help="one more step at the end: the De-Squeeze Display menu item (MENU > Display Option, "
+                                                            "movie and stills) with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V and a "
+                                                            "custom key (dsqmenu_c2_v1); needs the rear-screen step (not with --no-lcd32). With "
+                                                            "--putback: the menu's put back first (choose 3:2 in it before)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -369,6 +415,12 @@ def main():
         steps = [{ENC_HS_S_META: ENC_HS_S, ENC_57_META: ENC_57_300}.get(x, x) for x in steps]
     if args.rate100:
         steps = [ENC_57 if x in (ENC_57_300, ENC_57_META) else x for x in steps]
+    if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
+        if DSQ_MENU is None:
+            raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
+        if LCD_32 not in steps:
+            raise SystemExit("--dsq-menu needs the rear-screen step lcdfill_c2_v2 (do not combine it with --no-lcd32). Nothing was sent.")
+        steps = steps + [DSQ_MENU]                                       # after the screen (and the cycle): it drives the lines step 5 sets up
     if args.ntsc and args.pal:
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
@@ -391,6 +443,9 @@ def main():
     say("This writes TEMPORARY settings into the camera's memory, in %d steps (%s). Nothing is" % (
         len(steps), "one USB session per step, with a replug in between" if replug else "all in ONE USB session"))
     say("written to flash. A cold boot (battery out for 10 seconds) removes all of it.")
+    if DSQ_MENU in steps:
+        say("With the De-Squeeze Display menu, one camera setting can change: if Sony's own (hidden) De-Squeeze Display setting is on, the")
+        say("first choice in the menu turns it Off through Sony's own code (it is normally Off already). That one setting is kept.")
     say()
     if not args.putback:
         say("Before you start:")
@@ -401,6 +456,9 @@ def main():
         if CYCLE in steps:
             say("     For the C2 preview cycle nothing needs setting: in movie mode the C2 key itself is taken over (whatever it is")
             say("     assigned to); in stills C2 works as before.")
+        if DSQ_MENU in steps:
+            say("     The last step adds the De-Squeeze Display menu item (NOT YET RUN ON AN A7C II). Nothing needs setting for it; if it")
+            say("     stops, the steps before it stay applied and work without it.")
         say("  4. Connect the USB cable. USB Connection Mode: Mass Storage.")
         say()
         say("While it is applied:")
@@ -414,6 +472,9 @@ def main():
     else:
         say("Before you go on: the camera must still hold the state this script applied in this power-on. Press C2 in movie mode until")
         say("the preview is back at 3:2, then switch to stills and connect USB. (A cold boot does the same in one go.)")
+        if any(s[1] == "dsqmenu_c2_v1" for s in steps):
+            say("With the De-Squeeze menu (--dsq-menu): choose 3:2 in it first (MENU > Display Option > De-Squeeze Display); its put")
+            say("back is the first step.")
     check_libraries(steps)
     shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
     if shown != FIRMWARE:
@@ -441,7 +502,12 @@ def main():
         if not ok:
             say()
             say("STOPPED at step %d: %s." % (n, text))
+            if design == "dsqmenu_c2_v1" and level == 37:            # the menu step, last: the open gate before it stays and works
+                menu_hint((level, design), n, text)
+                raise SystemExit(1)
             say("The settings are NOT complete. Do not record like this.")
+            if args.putback and (level == 17 or design == "dsqmenu_c2_v1"):
+                menu_hint((level, design), n)
             if n == 1 and "nothing is written" in text and not args.putback:
                 say("Step 1 only works straight after a cold boot with the camera on stills, before movie mode has been used.")
             if level == 5 and "holds neither" in text:
@@ -457,6 +523,8 @@ def main():
     say("ALL %d STEPS ARE IN PLACE." % len(steps) if not args.putback else "ALL %d STEPS ARE PUT BACK: the camera is stock again." % len(steps))
     say("=" * 78)
     if args.putback:
+        if any(s[1] == "dsqmenu_c2_v1" for s in steps):
+            say("The De-Squeeze menu is put back: the item is hidden again. A custom key set to it does nothing now.")
         return
     say("Now:")
     say("  1. Unplug the USB cable. Do not power the camera off.")
@@ -466,10 +534,19 @@ def main():
         say("  2. Switch to movie. The rear screen shows the full-height picture, squeezed.")
     if CYCLE in steps:
         say("     Press C2 to step the rear screen 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 (say what each press shows).")
+    if DSQ_MENU in steps:
+        for line in MENU_LINES:
+            say(line)
+        if CYCLE in steps:
+            say("     In movie C2 still steps 3:2 / 2:1 / 2.4:1 (the movie preview only). After 2.25:1, 2.55:1 or a V choice a C2 press")
+            say("     does nothing until 3:2, 2:1 or 2.39:1 is chosen in the menu.")
     say("  3. Record a few seconds in %s at %s, stop, and play the clip back. The file should be %s." % (formats, rate, size))
     say()
     say("Please report (this is the first A7C II run): does it record; the clip's size and frame rate (MediaInfo); does the picture")
     say("show the whole sensor height (compare with a photo); the rear screen in movie mode; what C2 does; anything odd.")
+    if DSQ_MENU in steps:
+        say("  - The De-Squeeze menu: is the item there (movie and stills), what each choice shows on the rear screen, and does a custom")
+        say("    key set to it open the choices.")
     say("  - Power-off, a restart or a cold boot removes the settings; run this again to get them back.")
     say("  - If the camera misbehaves and will not respond: " + COLD_BOOT)
 
