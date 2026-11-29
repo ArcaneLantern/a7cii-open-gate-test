@@ -18,9 +18,11 @@ Writes **temporary settings** into the camera's memory **only**; a cold boot (ba
 | MP4 headers (tkhd, stsd, Sony's PROF box) | say 3840x2560, 3:2 | say 5760x3840, 3:2 |
 | Pictures | as the camera's | I and P only (no duplicate frames), first picture shown |
 | Rear screen | 3:2, whole picture, focus frames drawn | the same |
-| De-squeeze preview | **C2** in movie mode: 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 | the same |
+| De-squeeze preview | optional (`--cycle`): **C2** in movie mode: 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 | the same |
 
-The A7C II has no C3 key, so the preview key is **C2** (in movie mode C2 is taken over; in stills it works as before).
+The A7C II has no C3 key, so the preview key is **C2**. Since kit 0.6 (2026-11-29) the C2 preview cycle is an option, off by default,
+because it has been reported not to work on the A7C II: without it C2 keeps its own function. Add `--cycle` to a launcher, or tick
+*C2 key preview cycle* in the window or the app, to try it (in movie mode C2 is then taken over; in stills it works as before).
 The file is not de-squeezed; only the preview is.
 
 The MP4 headers state the real size, so editors (e.g. DaVinci Resolve) and players open the files at 3:2 with no ffmpeg remux, as on
@@ -34,9 +36,10 @@ the camera's own headers (3840x2160). 5.7K files do not play back in the camera.
 - `windows/open_gate_window.cmd`, `macos/open_gate_window.command`, `linux/open_gate_window.sh`: the same four in a window (below).
 - `android/A7CII-OpenGate.apk`: the phone app (USB-C to the camera), when published.
 
-Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--no-cycle` (C2 keeps its own function),
+Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--cycle` (the C2 preview cycle),
 `--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own MP4 headers), `--replug` (one
-USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing).
+USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing). The put-back launchers also put the C2 cycle
+back if it is applied (`--no-cycle` skips that). Every launcher shows the kit's version when it starts (kit 0.6).
 
 ### One USB connection for the whole apply (since 2026-11-29)
 
@@ -90,6 +93,9 @@ driver need admin rights. No driver is installed. The sessions are in `windows/c
 
 ## Android
 
+**App 0.6 (2026-11-29):** the *C2 key preview cycle* box (off by default) is now the only way the app adds the C2 cycle, as `--cycle`
+on the PC; unticked, C2 keeps its own function.
+
 **App 0.5 (2026-11-29): new screen.** It scrolls at any text size, with *Setup* and *Log* tabs; *Self-test*, *Dry run*, *USB devices* and *Export logs* are under *Tools*; a run shows its last line, whether the camera is on USB and then the result in a bar at the bottom, and *Share zip* sends the exported logs from the phone. The buttons run the same steps as before.
 
 USB-C to C cable and a phone with USB OTG. Camera on stills, Mass Storage, then pick 4K or 5.7K and tap Apply. Since app 0.4 every
@@ -100,3 +106,15 @@ step goes in one connection; tick "Replug between steps" for the old way. Not ru
 Does each step say DONE; does it record; the clip's size and frame rate (MediaInfo); does the picture show the whole sensor height
 (compare with a photo of the same scene); the rear screen in movie mode; what C2 does; whether switching the camera off and on
 removes the settings; anything odd. Zip and send the newest folders in `windows/camera_private`.
+
+## If step 4 stops: "lm guard ... is not as in the file"
+
+Some cameras that show **Ver. 2.01** run a different build of the camera software than Sony's 2.01 download the kit is made from.
+Steps 1-3 then work, and step 4 refuses before writing anything (that refusal is the safety check). Cold boot the camera, then run
+**Read camera info**: `windows/collect_camera_info.cmd`, `macos/collect_camera_info.command`, `linux/collect_camera_info.sh`, the
+desktop window's "Read camera info (read-only)", or the app's **Read camera info** button.
+
+It is READ-ONLY: no library is sent, nothing is written or deleted. It reads the camera's build stamp (`/version.txt`) and the files the
+kit patches or relies on (about 150 MB in all, so it can take a few minutes; `--small` leaves out the three big ones), compares each
+with Sony's 2.01, and keeps the files that differ in the newest `camera_private` folder, with `collect_report.txt`. Zip that folder
+(on the phone: Export logs) and send it: with those files the kit can be built for that camera's software too.

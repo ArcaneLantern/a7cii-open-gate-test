@@ -1,6 +1,9 @@
 #!/bin/bash
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.command first.
 # Needs a Python with Tk 8.6 (python.org's installer has it).
+VERSION="0.7"
+printf '\033]0;%s\007' "A7C II window - kit $VERSION"
+echo "==== A7C II window, kit $VERSION ===="
 cd "$(dirname "$0")" || exit 1
 PY="$PWD/.venv/bin/python"
 close() { echo; read -r -p "Press Return to close. "; exit "$1"; }

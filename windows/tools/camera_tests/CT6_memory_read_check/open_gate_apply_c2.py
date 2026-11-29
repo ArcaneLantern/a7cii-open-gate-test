@@ -13,18 +13,21 @@ libraries) in order and checks each result before going on. Since 2026-11-29 eve
 done. --replug gives the earlier way (one USB session per step, with an unplug and replug in between); --putback always goes that way.
 
   (default)   a 3840x2560 file in XAVC HS 4K or XAVC S 4K at 24p (PAL: XAVC S 4K at 25p), with the rear screen at 3:2 and the
-              C2 key stepping the preview 3:2 -> 2:1 (1.33x) -> 2.4:1 (1.6x) -> 3:2 in movie mode, focus frames kept:
+              focus frames kept (the C2 preview cycle only with --cycle):
                 step 1  level 13, dmmwb4688_c2_v1        the raw write buffer made taller
                 step 2  level 5,  ogsq_c2_v1             the full-height picture, every sensor row (PAL: ogsq880_c2_v1)
                 step 3  level 16, outsz2560_c2_v1        the output size 3840x2560
                 step 4  level 19, ogfile2560_hs_s_c2_v1  the encoder side for both formats
                 step 5  level 16, lcdfill_c2_v2          the rear screen at 3:2 with the focus frames
-                step 6  level 19, lcdcycle_c2_v1         the C2 key steps the preview (if this kit has it)
+                step 6  level 19, lcdcycle_c2_v1         with --cycle only: the C2 key steps the preview 3:2 -> 2:1 (1.33x) ->
+                                                         2.4:1 (1.6x) -> 3:2 in movie mode
   --real57    a real 5760x3840 file in XAVC HS 4K at 24p (PAL: XAVC S 4K at 25p), 300 Mbps on the 100M record settings:
                 step 2  level 5,  og57n_c2_v1            5760x3840 out of the first scaler (PAL: og57n880_c2_v1)
                 step 3  level 16, og57cp_c2_v3           four scaler units, the output buffer and its id, the output size
                 step 4  level 19, ogfile57r300_c2_v1     the encoder side at 300 Mbps (--rate100: ogfile57_c2_v1, the menu's rate)
-  --no-cycle leaves step 6 out; --no-lcd32 leaves steps 5 and 6 out.
+  --cycle adds step 6 (an option since 2026-11-29: the owner reports the C2 cycle does not work on the A7C II, so by default C2 keeps
+  its own function); --no-cycle leaves it out (the default; with --putback it skips putting step 6 back); --no-lcd32 leaves steps 5 and
+  6 out. --putback puts step 6 back too, unless --no-cycle (a camera without it reports nothing to do for it).
 
 NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of image records serves both 24p (mode 0x8c0) and 25p
 (mode 0x880); only step 2 differs.
@@ -314,12 +317,27 @@ def putback_steps(steps):
     return [(lv + 1, d, P.PINS[(lv + 1, d)], f, "put back: " + w) for lv, d, _, f, w in reversed(steps)]
 
 
+def collect_main(argv):
+    """--collect (2026-11-29): the READ-ONLY collection of this camera's software (c2_collect.py), so the launchers, the desktop window and the
+    app can offer it as one more action. Only its own options are passed on (--small, --keep-all, --dry-run, --selftest); NTSC/PAL and the
+    apply's options mean nothing to it and are dropped. Nothing is written to the camera."""
+    import c2_collect
+    mine = [a for a in argv if a in ("--small", "--keep-all", "--dry-run", "--selftest")]
+    sys.argv = ["c2_collect.py"] + (mine if ("--dry-run" in mine or "--selftest" in mine) else ["--go"] + mine)
+    c2_collect.main()
+
+
 def main():
+    if "--collect" in sys.argv[1:]:
+        return collect_main(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--rate100", action="store_true", help="5.7K: the encoder step at the menu's own bit rate instead of 300 Mbps on the 100M settings")
     ap.add_argument("--no-meta", action="store_true", help="the encoder step without the MP4 header size: the headers say 3840x2160 as the camera's own (4K: ogfile2560_hs_s_c2_v1; 5.7K: ogfile57r300_c2_v1)")
-    ap.add_argument("--no-cycle", action="store_true", help="leave out the C2 preview cycle: C2 keeps its own function in movie mode")
+    ap.add_argument("--cycle", action="store_true", help="add the C2 preview cycle (step 6): in movie mode C2 steps the rear screen 3:2 -> 2:1 -> "
+                                                         "2.4:1 -> 3:2. An option since 2026-11-29 (reported not working on the A7C II)")
+    ap.add_argument("--no-cycle", action="store_true", help="without the C2 preview cycle: C2 keeps its own function in movie mode (the default; "
+                                                            "with --putback: do not put step 6 back)")
     ap.add_argument("--no-lcd32", action="store_true", help="leave out the rear-screen steps: live view squeezed in a 16:9 letterbox")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
@@ -339,9 +357,13 @@ def main():
         REMOVE_LIBRARY = args.remove_library.lower()
     st = STATES["real57" if args.real57 else "default"]
     steps, formats, size = st["steps"], st["formats"], st["size"]
+    if args.cycle and (args.no_cycle or args.no_lcd32):
+        raise SystemExit("--cycle needs the rear screen at 3:2 and does not go with --no-cycle or --no-lcd32. Nothing was sent.")
+    if args.cycle and CYCLE is None:
+        raise SystemExit("This kit has no C2 preview-cycle step. Nothing was sent.")
     if args.no_lcd32:
         steps = [x for x in steps if x not in (LCD_32, CYCLE)]
-    if args.no_cycle:
+    if not (args.cycle or (args.putback and not args.no_cycle)):         # 2026-11-29: the C2 cycle is an option (reported not working)
         steps = [x for x in steps if x != CYCLE]
     if args.no_meta:
         steps = [{ENC_HS_S_META: ENC_HS_S, ENC_57_META: ENC_57_300}.get(x, x) for x in steps]

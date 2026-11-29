@@ -581,6 +581,13 @@ DESIGN_LIBS["fixture_si_v1"] = {32: ("libJit_level32_fixture_si_v1.so", "a22576f
 # the per-frame producer (2026-11-29, modding/BAYER_PRODUCER.md): level 40 starts it (WRITES DRAM, STARTS A TASK), level 31 reads its log back
 DESIGN_LIBS["prodsi_v1"] = {40: ("libJit_level40_prodsi_v1.so", "e413f1c29baefdee491cf5cb79cec3c9b4ae8476ffd7cae7ec75ca92e424a075")}
 DESIGN_LIBS["cddump_prod_v1"] = {31: ("libJit_level31_cddump_prod_v1.so", "3946df2f42c0756a7dc5a7e04042fe99c702cd0812eb2a4f7be72ce1b3835435")}
+# L12 step S2 (2026-11-29, modding/L12_S2_TRANSPORT.md, F1255): the same producer with a synthetic 12-bit linear picture in the fold + guide
+# carrier (build/build_l12_prod.py; picture camera_tests/CT6_memory_read_check/l12_prod.py; its log read back by cddump_prod_v1 as above), and
+# ebccd2si_b24_v1 = ebccd2si_v1's four bytes + Sony's S-I 4K picture budget and level in the S-I HD 23.98p profile (build/build_bd12.py; S2b)
+DESIGN_LIBS["prodl12_v1"] = {40: ("libJit_level40_prodl12_v1.so", "ba3b34b7642de4190890e54ae4dcd61fbba91df7add51a6326b882a2b3ae23d8")}
+DESIGN_LIBS["ebccd2si_b24_v1"] = {18: ("libJit_level18_ebccd2si_b24_v1.so", "d3c674c75fa9d03d322de7ab3802166fa23f567fd89a5183f006487b0fdf3f57"),
+                                  19: ("libJit_level19_ebccd2si_b24_v1.so", "73aa698d65195140c958247871e89fceaafb60402f5aa188c9e91c9db87291c5"),
+                                  20: ("libJit_level20_ebccd2si_b24_v1.so", "33caf24cde41627d2760cb164634e6c84679f97c3f9ff5e18ee5ae628affeb4e")}
 DESIGN_LIBS["hello_v6"] = {27: ("libJit_level27_hello_v6.so", "ed813ee9e80b34684cc21dd8ca1e52029c682e191546c20fa04669ae20a1a7bf")}   # the first codec hardware job (V5 step 4c)
 DESIGN_LIBS["hello_v5"] = {27: ("libJit_level27_hello_v5.so", "e5a3f356bb4a10fee48537fb3c9bd95acf1d9dabcf045a4d2b22379a19274f69")}   # a read-only look at the codec block registers (V5 step 3)
 DESIGN_LIBS["hello_v4"] = {27: ("libJit_level27_hello_v4.so", "cef5863220798234df1e5f140930c1443cc360e429bbf003ddff534dc8147d48")}   # the codec CPUs' DRAM bandwidth (V5 step 2)
@@ -689,6 +696,18 @@ DESIGN_LIBS["dsqmenu_v4"] = {36: ("libJit_level36_dsqmenu_v4.so", "471f527886d12
 DESIGN_LIBS["dsqmenu_v5"] = {36: ("libJit_level36_dsqmenu_v5.so", "5497d99c80c054d28371244fb9490feb8fbf8b0bf83d6292820652f044795070"),
                              37: ("libJit_level37_dsqmenu_v5.so", "f9dd42ef433700dbbe78151f0deb513418cd6a771be6fdd124d369de92661dbf"),
                              38: ("libJit_level38_dsqmenu_v5.so", "d98c03b06e962eb5b57e81d948229f45b7039e0e268811584542463b3d0f4538")}
+# dsqmenu_v6 (2026-11-29, build/build_dsqmenu_v6.py, modding/DSQMENU_V6.md; the owner: "add 1.7x (2.55:1) for horizontal and vertical desqueeze"):
+# dsqmenu_v5 plus 2.55:1 (a 1.7x lens, letterbox, n/d 20/51) and 1.7V (a 1.7x lens turned 90 degrees, pillarbox 15:17, n/d 17/15); nine choices,
+# borrowed Angle rows 1646..1641; block magic 'DSQ6'. Supersedes dsqmenu_v5.
+DESIGN_LIBS["dsqmenu_v6"] = {36: ("libJit_level36_dsqmenu_v6.so", "4417d10a680ad317ebac6014109ee37e92364ca49a9d3a80f601ed58b2a38687"),
+                             37: ("libJit_level37_dsqmenu_v6.so", "f381c169bd0893c7d5a69980dccb55122f2f69211aef516d20abf03e2a997634"),
+                             38: ("libJit_level38_dsqmenu_v6.so", "01960d26f6700014dedb16f3a142562c2c089d66e30d18f9d5531cc7f95dfb19")}
+# dsqmenu_v7 (2026-11-29, build/build_dsqmenu_v7.py, modding/DSQMENU_V7.md; the owner: "allow it to work stills mode as well"): dsqmenu_v6's
+# nine choices in movie AND on stills (one setting, both previews; the stills lines of the coprocessor's layout for a 3:2 picture), and on a
+# stills custom key too; block magic 'DSQ7'. Supersedes dsqmenu_v6.
+DESIGN_LIBS["dsqmenu_v7"] = {36: ("libJit_level36_dsqmenu_v7.so", "7963e1ac4afd7972bd2b4ef943241d43a95664bc56315fac4ff5b4c9da20bcc1"),
+                             37: ("libJit_level37_dsqmenu_v7.so", "9039edd9c097095c0af505e417f7e3340f523f112f761e35d767a0c94d7f7367"),
+                             38: ("libJit_level38_dsqmenu_v7.so", "225d4951555564bfd8a0394882bcdfb59ca02c2654ca7bbd3d98490f19b5f04a")}
 LEVEL = 1
 LIB = HERE / "helper" / LIBS[1][0]
 LIB_SHA256 = LIBS[1][1]
@@ -2416,8 +2435,9 @@ def main():
                              "for levels 16 and 17: outsz2560_v1, og2560e4_v1, og57cp_v1, og57cp_v2, og57cp_v3, dmmslot8_v1, dmmslot8_v2 or lcdfill_v1; for level 18: ogfile2560_hs_v1, ogfile2560_s_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1 or ogfilesih57p3_v1; "
                              "for levels 19 and 20: ogfile2560_hs_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, "
                              "ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1 or ogfilesih57p3_v1 (the XAVC S-I 4K step, after the state's own), ogfilesh25_v1 or ogfilesh25m1_v1 (XAVC S 4K 4:2:2 as HEVC, after the state's own); "
-                             "for levels 36, 37 and 38: dsqmenu_v5 (the De-Squeeze Display menu item: seven choices incl. turned-lens pillarbox, labels, a movie custom key; "
-                             "v4 with shorter labels), dsqmenu_v4, dsqmenu_v3, or the earlier dsqmenu_v2 / dsqlabel_v1")
+                             "for levels 36, 37 and 38: dsqmenu_v7 (the De-Squeeze Display menu item, nine choices, in movie and on stills), "
+                             "dsqmenu_v6 (nine choices, movie only: v5 plus 2.55:1 and 1.7V for a 1.7x lens), "
+                             "dsqmenu_v5 (seven choices incl. turned-lens pillarbox, labels, a movie custom key; v4 with shorter labels), dsqmenu_v4, dsqmenu_v3, or the earlier dsqmenu_v2 / dsqlabel_v1")
     parser.add_argument("--firmware-shown")
     parser.add_argument("--library-sha256", help="the SHA-256 of the library you reviewed; must equal the pinned one")
     args = parser.parse_args()
