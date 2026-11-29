@@ -9,15 +9,48 @@ The kit script runs exactly as from its launcher (same file, same arguments, sam
   Stop       the window sends "\\x1ecancel": that is Ctrl+C for the script (KeyboardInterrupt), which ends a wait for the camera with
              nothing sent. The window offers it for waits only.
 Everything else (the log, the sessions) is the script's own.
+
+Windows: the programs the script starts (the USB lister, the runners) get NUL as standard input; only this process reads the window's
+pipe (window_pipe()). They all take everything as arguments and never read standard input.
 """
 import _thread
 import builtins
+import os
 import queue
 import runpy
 import sys
 import threading
 
 MARK = "\x1e"
+
+
+def window_pipe():
+    """The stream the window's answers arrive on.
+
+    Windows: the window's pipe is a synchronous handle. While the reader thread waits in ReadFile on it, Windows holds the pipe's file
+    object, and any program that inherited the handle hangs while it starts, before its first line: on 2026-11-29 the A7 IV window waited
+    for ever in the apply's first USB listing (ct1_stage2_service.py --list), before anything was sent. So the pipe moves to a private
+    handle (not inheritable) that only this process reads, and standard input (fd 0 and the process's input handle, which subprocess
+    passes on) becomes NUL.
+    Elsewhere: standard input as it is."""
+    if os.name != "nt":
+        return sys.stdin
+    import ctypes
+    import io
+    import msvcrt
+    try:
+        private = os.dup(0)                                       # the same pipe, a new handle, not inheritable (PEP 446)
+    except OSError:
+        return sys.stdin
+    nul = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nul, 0)                                               # fd 0 is NUL now; its old handle (the pipe) is closed
+    os.close(nul)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.SetStdHandle.argtypes = (ctypes.c_uint32, ctypes.c_void_p)
+    if not k32.SetStdHandle(0xFFFFFFF6, msvcrt.get_osfhandle(0)):   # STD_INPUT_HANDLE
+        raise OSError(ctypes.get_last_error(), "SetStdHandle(STD_INPUT_HANDLE) failed")
+    sys.stdin = io.open(private, "r", encoding="utf-8", errors="replace")
+    return sys.stdin
 
 
 def main(argv):
@@ -31,9 +64,10 @@ def main(argv):
     except (AttributeError, ValueError):
         pass
     answers = queue.Queue()
+    pipe = window_pipe()
 
     def read_stdin():
-        for line in sys.stdin:
+        for line in pipe:
             line = line.rstrip("\r\n")
             if line == MARK + "cancel":
                 _thread.interrupt_main()

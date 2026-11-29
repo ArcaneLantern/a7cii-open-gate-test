@@ -90,6 +90,8 @@ driver need admin rights. No driver is installed. The sessions are in `windows/c
 
 ## Android
 
+**App 0.5 (2026-11-29): new screen.** It scrolls at any text size, with *Setup* and *Log* tabs; *Self-test*, *Dry run*, *USB devices* and *Export logs* are under *Tools*; a run shows its last line, whether the camera is on USB and then the result in a bar at the bottom, and *Share zip* sends the exported logs from the phone. The buttons run the same steps as before.
+
 USB-C to C cable and a phone with USB OTG. Camera on stills, Mass Storage, then pick 4K or 5.7K and tap Apply. Since app 0.4 every
 step goes in one connection; tick "Replug between steps" for the old way. Not run on a phone yet.
 
