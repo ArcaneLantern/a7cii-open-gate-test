@@ -1,0 +1,456 @@
+{
+ "build": "a7c2_201",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "design": "ogfilesih57p1_c2_v1",
+ "title": "XAVC S-I 4K recorded as HEVC with I pictures only through the I/P channel (PredMode 1, M 1, N 1, Sony's 300 Mbps figures) at 5760x3840",
+ "generated_by": "build/build_ogfile_sih.py",
+ "family": "si-hevc",
+ "format": "XAVC S-I 4K in the menu, recorded as HEVC 4:2:2 10-bit, I pictures only",
+ "raster": [
+  5760,
+  3840
+ ],
+ "rates": [
+  "23.98p",
+  "25p"
+ ],
+ "goes_with": "the 5760x3840 open-gate state (og57n_c2_v1 or og57n880_c2_v1, og57cp_c2_v3), as one more level 19 step after ogfile57r300m1_c2_v4, INSTEAD of ogfilesi57_c2_v1",
+ "apply_after": "ogfile57r300m1_c2_v4",
+ "replaces": "ogfilesi57_c2_v1",
+ "artifact_sha256": {
+  "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9",
+  "av-cam.bin": "90343f5f2edc0393ad8809d907cfe648dfd3a82ce0ef39cf06167929d8955096"
+ },
+ "summary": {
+  "libmpr.so": {
+   "sites": 2,
+   "bytes": 10,
+   "code_sites": 0
+  },
+  "av-cam.bin": {
+   "sites": 26,
+   "bytes": 206,
+   "code_sites": 0
+  }
+ },
+ "sites_by_kind": {
+  "L1-comb": 1,
+  "L5-track": 1,
+  "A1-desc": 16,
+  "A2-profile": 8,
+  "A2-gop": 2
+ },
+ "pred_mode": 1,
+ "m_param": 1,
+ "n_param": 1,
+ "bits_per_picture": 0,
+ "rate_fields": "Sony's 5760x3240 figures, 300 / 340 / 340 million",
+ "level": "6.1, High tier (the profile's own)",
+ "encoder_cores": "both (UseCore 2), landing channel (EncCdMode 1)",
+ "libmpr_code_guards": [
+  {
+   "site": "0x2cdbe0",
+   "guards": [
+    {
+     "file_off": "0x2cdbe8",
+     "bytes": "01000000010000000100000001000000"
+    },
+    {
+     "file_off": "0x2cdbf8",
+     "bytes": "0000000080073804"
+    }
+   ]
+  },
+  {
+   "site": "0x2d5c68",
+   "guards": [
+    {
+     "file_off": "0x2d5c58",
+     "bytes": "0000100017001c00230065006c007100"
+    },
+    {
+     "file_off": "0x2d5c6a",
+     "bytes": "790007007c0083000000"
+    },
+    {
+     "file_off": "0x21f20c",
+     "bytes": "220c40b9420400515f340071e8110054"
+    },
+    {
+     "file_off": "0x21f21c",
+     "bytes": "a30500d0636031916258627863000010"
+    },
+    {
+     "file_off": "0x21f3e4",
+     "bytes": "22008052030080524401805245008052"
+    }
+   ]
+  }
+ ],
+ "while_applied": [
+  "XAVC S-I 4K at 23.98p / 25p records an HEVC 4:2:2 10-bit stream of I pictures only at 5760x3840 in an hvc1 MP4; its headers say 5760x3840 (with ogfile57r300m1_c2_v4; the same with its --no-meta form) and Sony's PROF profile id is XAVC HS 4:2:2's (0x2496)",
+  "XAVC S-I 4K at 29.97p / 50p / 59.94p finds no descriptor: refused at encoder open (do not use them)",
+  "XAVC HS 4K and XAVC S 4K record as in the 5760x3840 state; S-I HD and S-I DCI are not touched",
+  "the clip's own metadata (Sony's XML, clip info) calls it an HEVC recording; the menu still says XAVC S-I 4K"
+ ],
+ "descriptors": [
+  {
+   "descriptor": 113,
+   "family": "si-hevc",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 13,
+   "f0c": 0,
+   "profile_key": 105205,
+   "new_profile_key": 100901,
+   "key_changed": true,
+   "pred_mode_design": 1,
+   "use_core": 2
+  },
+  {
+   "descriptor": 114,
+   "family": "si-hevc",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 14,
+   "f0c": 0,
+   "profile_key": 105206,
+   "new_profile_key": 101000,
+   "key_changed": true,
+   "pred_mode_design": 1,
+   "use_core": 2
+  },
+  {
+   "descriptor": 116,
+   "family": "si-hevc",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 18,
+   "f0c": 0,
+   "profile_key": 105208,
+   "new_profile_key": 100901,
+   "key_changed": true,
+   "pred_mode_design": 1,
+   "use_core": 2
+  },
+  {
+   "descriptor": 117,
+   "family": "si-hevc",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 19,
+   "f0c": 0,
+   "profile_key": 105209,
+   "new_profile_key": 101000,
+   "key_changed": true,
+   "pred_mode_design": 1,
+   "use_core": 2
+  }
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2cdbe0",
+   "va": "0x2cdbe0",
+   "old": "00000000000f7008",
+   "new": "010000008016000f",
+   "note": "g_videoParamComb row 9 (XAVC S-I 4K): codec 0 (AVC) -> 1 (HEVC) and 3840x2160 -> 5760x3840; the encoder request becomes ConvertVideoCodecToCodec(1, intra) = 0xf, XAVC HS's code (av-cam 0xe). Intra flag, chroma 4:2:2, depth 10-bit kept",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L5-track",
+   "file_off": "0x2d5c68",
+   "va": "0x2d5c68",
+   "old": "7600",
+   "new": "6c00",
+   "note": "MP4 track config 0x21f20c, case table entry of row 9: the S-I case 0x21f40c (avc1, 4:2:2 10-bit, intra, AVC sizes) -> row 7's 0x21f3e4 (hvc1, 4:2:2 10-bit, the HEVC size immediates 0x21f2d0/0x21f2d4, which ogfile57r300m1_c2_v4 sets to 5760x3840)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39581c",
+   "va": "0xffffffc00139581c",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #113 (XAVC S-I 4K, 25p, quality class 13, key 105205): format id +0x00 0x18 (XAVCS_MP4_I) -> 0xe (HEVC_MP4): HEVC start block, HEVC profile table",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395840",
+   "va": "0xffffffc001395840",
+   "old": "00000000f59a0100ffffffff00000000",
+   "new": "01000000258a0100ffffffff01000000",
+   "note": "descriptor #113 (XAVC S-I 4K, 25p, quality class 13, key 105205): +0x24 0 -> 1, key +0x28 105205 -> 100901 (Sony's dormant 5760x3240 HEVC 4:2:2 10-bit profile, rewritten below), +0x30 0 -> 1 (+0x24 and +0x30 equal EncCdMode in every row)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395858",
+   "va": "0xffffffc001395858",
+   "old": "08000000",
+   "new": "06000000",
+   "note": "descriptor #113 (XAVC S-I 4K, 25p, quality class 13, key 105205): +0x3c (CreateCh +0x68) 8 -> 6, the value of every HEVC two-core landing row",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395894",
+   "va": "0xffffffc001395894",
+   "old": "020000000000000f7008010201000004",
+   "new": "0200010000008016000f010202010004",
+   "note": "descriptor #113 (XAVC S-I 4K, 25p, quality class 13, key 105205): EncCdMode +0x7a 0 -> 1 (landing: CD from the per-core table, 4,980,736 bytes), raster +0x7e 3840x2160 -> 5760x3840, CodecType +0x84 1 -> 2 (HEVC), PredMode +0x85 0 -> 1; UseCore 2, EBC modes 0/4, scan 1 kept",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3958ac",
+   "va": "0xffffffc0013958ac",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #114 (XAVC S-I 4K, 23.98p, quality class 14, key 105206): format id +0x00 0x18 (XAVCS_MP4_I) -> 0xe (HEVC_MP4): HEVC start block, HEVC profile table",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3958d0",
+   "va": "0xffffffc0013958d0",
+   "old": "00000000f69a0100ffffffff00000000",
+   "new": "01000000888a0100ffffffff01000000",
+   "note": "descriptor #114 (XAVC S-I 4K, 23.98p, quality class 14, key 105206): +0x24 0 -> 1, key +0x28 105206 -> 101000 (Sony's dormant 5760x3240 HEVC 4:2:2 10-bit profile, rewritten below), +0x30 0 -> 1 (+0x24 and +0x30 equal EncCdMode in every row)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3958e8",
+   "va": "0xffffffc0013958e8",
+   "old": "08000000",
+   "new": "06000000",
+   "note": "descriptor #114 (XAVC S-I 4K, 23.98p, quality class 14, key 105206): +0x3c (CreateCh +0x68) 8 -> 6, the value of every HEVC two-core landing row",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395924",
+   "va": "0xffffffc001395924",
+   "old": "020000000000000f7008010201000004",
+   "new": "0200010000008016000f010202010004",
+   "note": "descriptor #114 (XAVC S-I 4K, 23.98p, quality class 14, key 105206): EncCdMode +0x7a 0 -> 1 (landing: CD from the per-core table, 4,980,736 bytes), raster +0x7e 3840x2160 -> 5760x3840, CodecType +0x84 1 -> 2 (HEVC), PredMode +0x85 0 -> 1; UseCore 2, EBC modes 0/4, scan 1 kept",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3959cc",
+   "va": "0xffffffc0013959cc",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #116 (XAVC S-I 4K, 25p, quality class 18, key 105208): format id +0x00 0x18 (XAVCS_MP4_I) -> 0xe (HEVC_MP4): HEVC start block, HEVC profile table",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3959f0",
+   "va": "0xffffffc0013959f0",
+   "old": "00000000f89a0100ffffffff00000000",
+   "new": "01000000258a0100ffffffff01000000",
+   "note": "descriptor #116 (XAVC S-I 4K, 25p, quality class 18, key 105208): +0x24 0 -> 1, key +0x28 105208 -> 100901 (Sony's dormant 5760x3240 HEVC 4:2:2 10-bit profile, rewritten below), +0x30 0 -> 1 (+0x24 and +0x30 equal EncCdMode in every row)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395a08",
+   "va": "0xffffffc001395a08",
+   "old": "07000000",
+   "new": "06000000",
+   "note": "descriptor #116 (XAVC S-I 4K, 25p, quality class 18, key 105208): +0x3c (CreateCh +0x68) 7 -> 6, the value of every HEVC two-core landing row",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395a44",
+   "va": "0xffffffc001395a44",
+   "old": "020000000000000f7008010201000004",
+   "new": "0200010000008016000f010202010004",
+   "note": "descriptor #116 (XAVC S-I 4K, 25p, quality class 18, key 105208): EncCdMode +0x7a 0 -> 1 (landing: CD from the per-core table, 4,980,736 bytes), raster +0x7e 3840x2160 -> 5760x3840, CodecType +0x84 1 -> 2 (HEVC), PredMode +0x85 0 -> 1; UseCore 2, EBC modes 0/4, scan 1 kept",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395a5c",
+   "va": "0xffffffc001395a5c",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #117 (XAVC S-I 4K, 23.98p, quality class 19, key 105209): format id +0x00 0x18 (XAVCS_MP4_I) -> 0xe (HEVC_MP4): HEVC start block, HEVC profile table",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395a80",
+   "va": "0xffffffc001395a80",
+   "old": "00000000f99a0100ffffffff00000000",
+   "new": "01000000888a0100ffffffff01000000",
+   "note": "descriptor #117 (XAVC S-I 4K, 23.98p, quality class 19, key 105209): +0x24 0 -> 1, key +0x28 105209 -> 101000 (Sony's dormant 5760x3240 HEVC 4:2:2 10-bit profile, rewritten below), +0x30 0 -> 1 (+0x24 and +0x30 equal EncCdMode in every row)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395a98",
+   "va": "0xffffffc001395a98",
+   "old": "07000000",
+   "new": "06000000",
+   "note": "descriptor #117 (XAVC S-I 4K, 23.98p, quality class 19, key 105209): +0x3c (CreateCh +0x68) 7 -> 6, the value of every HEVC two-core landing row",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x395ad4",
+   "va": "0xffffffc001395ad4",
+   "old": "020000000000000f7008010201000004",
+   "new": "0200010000008016000f010202010004",
+   "note": "descriptor #117 (XAVC S-I 4K, 23.98p, quality class 19, key 105209): EncCdMode +0x7a 0 -> 1 (landing: CD from the per-core table, 4,980,736 bytes), raster +0x7e 3840x2160 -> 5760x3840, CodecType +0x84 1 -> 2 (HEVC), PredMode +0x85 0 -> 1; UseCore 2, EBC modes 0/4, scan 1 kept",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c6f20",
+   "va": "0xffffffc0013c6f20",
+   "old": "8016a80c",
+   "new": "8016000f",
+   "note": "profile key 100901 (Sony's 5760x3240 HEVC 4:2:2 10-bit 25p, dormant): raster +0x04 5760x3240 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c6f50",
+   "va": "0xffffffc0013c6f50",
+   "old": "80160000a80c0000",
+   "new": "80160000000f0000",
+   "note": "profile key 100901 (Sony's 5760x3240 HEVC 4:2:2 10-bit 25p, dormant): raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c6f72",
+   "va": "0xffffffc0013c6f72",
+   "old": "6006",
+   "new": "8007",
+   "note": "profile key 100901 (Sony's 5760x3240 HEVC 4:2:2 10-bit 25p, dormant): rows for the first core +0x56 1632 -> 1920",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c6fa6",
+   "va": "0xffffffc0013c6fa6",
+   "old": "8016a80c",
+   "new": "8016000f",
+   "note": "profile key 100901 (Sony's 5760x3240 HEVC 4:2:2 10-bit 25p, dormant): raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-gop",
+   "file_off": "0x3c6fb3",
+   "va": "0xffffffc0013c6fb3",
+   "old": "0318001800",
+   "new": "0101000100",
+   "note": "profile key 100901 (Sony's 5760x3240 HEVC 4:2:2 10-bit 25p, dormant): MParam +0x97 3 -> 1, NParam/NdParam +0x98/+0x9a 24/24 -> 1/1 (a GOP of one picture: I pictures only)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7020",
+   "va": "0xffffffc0013c7020",
+   "old": "8016a80c",
+   "new": "8016000f",
+   "note": "profile key 101000 (Sony's 5760x3240 HEVC 4:2:2 10-bit 23.98p, dormant): raster +0x04 5760x3240 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7050",
+   "va": "0xffffffc0013c7050",
+   "old": "80160000a80c0000",
+   "new": "80160000000f0000",
+   "note": "profile key 101000 (Sony's 5760x3240 HEVC 4:2:2 10-bit 23.98p, dormant): raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7072",
+   "va": "0xffffffc0013c7072",
+   "old": "6006",
+   "new": "8007",
+   "note": "profile key 101000 (Sony's 5760x3240 HEVC 4:2:2 10-bit 23.98p, dormant): rows for the first core +0x56 1632 -> 1920",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c70a6",
+   "va": "0xffffffc0013c70a6",
+   "old": "8016a80c",
+   "new": "8016000f",
+   "note": "profile key 101000 (Sony's 5760x3240 HEVC 4:2:2 10-bit 23.98p, dormant): raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-gop",
+   "file_off": "0x3c70b3",
+   "va": "0xffffffc0013c70b3",
+   "old": "0318001800",
+   "new": "0101000100",
+   "note": "profile key 101000 (Sony's 5760x3240 HEVC 4:2:2 10-bit 23.98p, dormant): MParam +0x97 3 -> 1, NParam/NdParam +0x98/+0x9a 24/24 -> 1/1 (a GOP of one picture: I pictures only)",
+   "code": false
+  }
+ ],
+ "optional_sites": [],
+ "rule_checked_against_sonys_two_core_hevc_profiles": {
+  "profiles_checked": 63,
+  "rasters": [
+   [
+    3840,
+    2160
+   ],
+   [
+    5760,
+    3240
+   ]
+  ],
+  "rule": "+0x4c = 1.5 x width and +0x56 = half the height in whole 32-row CTU rows (rounded up to a multiple of 64 rows of picture), in every two-core HEVC landing profile of Sony's at 3840 or 5760 wide"
+ },
+ "status": "built from the ILCE-7CM2 (A7C II), firmware 2.01 files and emulated on their own code (build/run_ogfile_sih_emu_ports.py --build a7c2_201); never run on a camera. The A7 IV's ogfilesih57p1_v1 is the same design and ran on the A7 IV (F1017); the sites are the same, found by content in this build"
+}

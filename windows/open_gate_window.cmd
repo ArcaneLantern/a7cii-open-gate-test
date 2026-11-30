@@ -1,5 +1,5 @@
 @echo off
-set "VERSION=0.9"
+set "VERSION=1.0"
 title A7C II window - kit %VERSION%
 echo ==== A7C II window, kit %VERSION% ====
 rem The desktop window of this kit: the launchers' applies with buttons and boxes (desktop\README.md). Run setup.cmd first.

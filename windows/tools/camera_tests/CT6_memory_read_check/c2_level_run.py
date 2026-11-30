@@ -52,6 +52,40 @@ PINS = {
     (20, "ogfile2560_hs_s_c2_v2"): "0e1a536e28344b4eecd5792591b43a068f52f54889f2122004dd12ed3e2feb2d",
     (19, "ogfile57r300m1_c2_v4"): "352829b1dd5eb85c3b7b67a37b496b4cff8c5935d5f846e39c4fd2f32bc49b44",
     (20, "ogfile57r300m1_c2_v4"): "1cb2149c38aea617514bf299534724d265811d78bdf96fc844dcfe089568a37f",
+    # 2026-12-01 (session BEYOND; build/build_og_beyond57k.py, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on a camera set to PAL, the five sizes of the
+    # FX2's pull request 18 (5760x4224, 6144x3968, 6144x4096, 6528x4224, 6528x4288): sensor step (levels 5/6, og57n880_c2_v1 with the size's two first-stage
+    # records, drive mode 0x880), output step (levels 16/17: og57cp_c2_v3 with the size and, from 6144x4096 up, the three key-0x5f2 output units enlarged),
+    # encoder step (levels 19/20: ogfile57r300m1_c2_v4 at the size). helper_c2/build_c2_beyond57k.sh; emulated by emu_c2_write.py. Not run on an A7C II.
+    (5, "og5760x4224n880_c2_v1"): "fc8e8031438ee9c584df00ae575bd6d4b169fbbbd869ae4cfbfd7906857e9ba1",
+    (6, "og5760x4224n880_c2_v1"): "88a62ec17570361e5e10d7944523654e9e940a65c6c3c0b816bf6c750a506034",
+    (16, "og5760x4224cp_c2_v1"): "2d906204d2c4b2a4a718b157b60557f273ae944a2138350d7385d5e74823b5f2",
+    (17, "og5760x4224cp_c2_v1"): "d7e3f89204d4edba91e571eff9026dba12860eaea70a7b4869ae6d3adbf0b1ed",
+    (19, "ogfile5760x4224_c2_v1"): "4f924ac97b5dc2f25135cf176d14c9e122db11e90dc077cc8d0b76ea046defae",
+    (20, "ogfile5760x4224_c2_v1"): "81d0c03ced04a33dbc7d73a6f1297550d1c08f859047ab2bb5339ec826cc68f9",
+    (5, "og6144x3968n880_c2_v1"): "d49be0573eab5186f7657ae45baf2ad50e4bcd1963df86cd40b6d2e90e44ab04",
+    (6, "og6144x3968n880_c2_v1"): "77a9fae964b869ba1eea8c71ddca3f37468345ffaba64a08cc1421b1181b0025",
+    (16, "og6144x3968cp_c2_v1"): "68e480c8f5a566b6d28a64c3f845f0a672569d8fe9987dd4886907b89148fd9d",
+    (17, "og6144x3968cp_c2_v1"): "3979adca290cc9ede8aded0889af0c8882e3e75c358ef8cb4162aae0ed953cd7",
+    (19, "ogfile6144x3968_c2_v1"): "6478daa8cff8dc18b7db5081ed4a507f81dfd1dc4a4c53d3c62182c65c31b41d",
+    (20, "ogfile6144x3968_c2_v1"): "10d82b8defbee941b7d149beaa3fe3526dac0056ed6647627b380d9b52655705",
+    (5, "og6144x4096n880_c2_v1"): "69e652a5c33636cfa0e3e0d58b77512ed4ca29e9913ad0dc81acb5d46c852da9",
+    (6, "og6144x4096n880_c2_v1"): "c861b4caf525c66a2f73a8f37f719b914b7c5252c7a7a36b9e44fb0aea7683a7",
+    (16, "og6144x4096cp_c2_v1"): "4e72f248e4d07a990e8072586626fe0eb038068e277038eda74a5d46b183fdda",
+    (17, "og6144x4096cp_c2_v1"): "9b58966b3e70ea5c70992d7f4722e0c13367f5a47376b9ebda12850ea6cbd0be",
+    (19, "ogfile6144x4096_c2_v1"): "2089f44b21e5dc7b73e34e6f2934b10b519e407ac0453ef29f40966645af6aed",
+    (20, "ogfile6144x4096_c2_v1"): "fac1de831d43be65bc77526ec7f397e631ded7c1c1fe9076c18a5c6d308d81ad",
+    (5, "og6528x4224n880_c2_v1"): "ef9f7bfb61d6a0b0db5b3ed1d7d46d795e8ce8092343d9e471b9ddcf22efa814",
+    (6, "og6528x4224n880_c2_v1"): "88d8c0f685901b108d56f0cae1e8dd713a57799a6f8bca048df41e86a94f956d",
+    (16, "og6528x4224cp_c2_v1"): "f9eaeee66301c7e4ad93464e121fb1e0cea44fdd6685f0803e656d6b0e4d4546",
+    (17, "og6528x4224cp_c2_v1"): "7d8e68719a08085658ff48e65cc5ae35074b558c452bbfaaaf1015f9c5a65c79",
+    (19, "ogfile6528x4224_c2_v1"): "393f02ba7f55fdcb2be70562a7708012dc7a1d67403c4618d1409826a149df30",
+    (20, "ogfile6528x4224_c2_v1"): "27c8daebe4e6ce70554a26e5b282bacd1fcb2e83f7d5e2ff3706f736b7ea77c2",
+    (5, "og6528x4288n880_c2_v1"): "490787b97e7aa60118d9fcac780b84d892517b06bbf15f2bc8b3f0dc7856ee19",
+    (6, "og6528x4288n880_c2_v1"): "60c9d60419c27e9e709effa93f9a64cd1202b56ee99bb04b52405367b492cd90",
+    (16, "og6528x4288cp_c2_v1"): "b691e9ef019769e0c177e2faaa4519d47300957d7cd17a5a304007442aee0aaa",
+    (17, "og6528x4288cp_c2_v1"): "34c2fb4c9bb3ca946034211da819b56fb1296d3dc2ce4ee227f7fe0c1ad1f9aa",
+    (19, "ogfile6528x4288_c2_v1"): "ab4e90520c98ee8458f1b1be6387ff0416c380086940b80408628f4aaead6a40",
+    (20, "ogfile6528x4288_c2_v1"): "f9b7c14bdd5f7a5e9c88aafdf64f8d5914093fd54579a48a728eca024f4a7756",
     # the C2 preview routine in appFw.so (build/build_lcdcycle_c2.py; its cave is in .rela.dyn: modding/A7C2_PORT_LCDCYCLE.md)
     (19, "lcdcycle_c2_v1"): "15f0bcacb624779a3009c83f67ff732b87fcb4da5d0c39359db9d9cd35c3b1a3",
     (20, "lcdcycle_c2_v1"): "c5006d19529ad9bc30c7216dd4e5f02695bc8f01a509a0ec7caf21f434f5a212",
@@ -61,7 +95,42 @@ PINS = {
     (36, "dsqmenu_c2_v1"): "45efddcdf873528487fb5c83e0c6679c25a7787713cd0c1c597d4e8663416649",
     (37, "dsqmenu_c2_v1"): "b4ba9b212ae5092af055b3762d780b96ce2202cf22ec6d3240dda3b1a96fd5e3",
     (38, "dsqmenu_c2_v1"): "28b68dbbe5a0c438309fa27c0a42cdfa57ec4b036baf26e7a1cec79fdc32dc53",
+    # 2026-12-01 (build/build_hevc25.py; modding/OGHEVC25_PORT.md): the FX2 repo's HEVC at 25p on PAL: appFw.so's two VideoParamComb words (XAVC S 4K 4:2:2
+    # 10-bit `mov w0,#2` -> `mov w0,#7`: record 0x3574950, status 0x356d820), one level 19 step after the state's encoder step; level 20 puts both back.
+    (19, "hevc25_c2_v1"): "6d79c8037b41f118aedc6970513033dea4fe783a2b6bfde4af89ddbd960f79d6",
+    (20, "hevc25_c2_v1"): "aa7092976adda8dff9a217655b96c36de18a9bf36633248fb042ff9b8a4fbc19",
 }
+# 2026-12-01: the 6.9K state (6912x2880, 2.4:1, anamorphic-native; the A7 IV's F908 ran) on the A7C II, modding/OG69K_PORT.md. Sensor sides (NTSC mode
+# 0x8c0 / PAL mode 0x880) from build/build_69k_designs.py, output size from build/build_ram_words_c2.py, encoder steps from build/build_og57.py
+# --build a7c2_201 --raster 6912 2880 (ogfile69r300m1_c2_v4 = 300 Mbps, M = 1, HEVC edit list 0, MP4 headers 6912x2880; ogfile69_c2_v1 = the A7 IV's
+# proven step on the A7C II's tables). Built by helper_c2/build_c2_write.sh, emulated by helper_c2/emu_c2_write.py. Not run on an A7C II.
+PINS.update({
+    (5, "ogan7008_c2_v1"): "e21c2b21df96e05c6420be460989d2ea7ef65e0f177d680d89a0aebc04b136d8",
+    (6, "ogan7008_c2_v1"): "26409783c2a17a19dadac0d634ee8a946653abed974c4521a2d667ab34be9ecd",
+    (5, "ogan7008_880_c2_v1"): "897d06a75b6caf1425860bdab0d2fff0120932eae1f5dbf8628c982d09109999",
+    (6, "ogan7008_880_c2_v1"): "c12a81c0b3051caa9617952b68e7b024c15e69dd424e0da8e56567478d6e3448",
+    (16, "ogan69cp_c2_v1"): "e514d07077573ffc9768e0744ce0ada4c4c8ee7d72e376caacab642f9ec9ead2",
+    (17, "ogan69cp_c2_v1"): "a18598ef51d9b2a5c2190fa4fd2ee2a1bf3cdeb48c6479c62f942ab09dbc77e2",
+    (19, "ogfile69r300m1_c2_v4"): "0ed65492ad1dc7500ec08770afa2a8926be6d8d4230536e28c2a41d2c9ac47e6",
+    (20, "ogfile69r300m1_c2_v4"): "7df1f177aa30cd2292cdf50147156b6a6cb964d36a96a8448d40d3d93a7a0238",
+    (19, "ogfile69_c2_v1"): "8bcd16c04c43ebf8ea66b7d88f4b2c8fea597ad0dea43236c753aaae72f98a79",
+    (20, "ogfile69_c2_v1"): "ba3070c9b840a57abfcfa58ff28510838bec531e30da168250c477098e9f1ddb",
+})
+# 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K as one more level 19 / 20 step after the state's encoder step (build/build_ogfile_si.py --build
+# a7c2_201: ogfilesi2560_c2_v1 after ogfile2560_hs_s_c2_v2, ogfilesi57_c2_v1 after ogfile57r300m1_c2_v4), and the same as HEVC with I pictures only
+# (build/build_ogfile_sih.py --build a7c2_201: ogfilesih2560p1_c2_v1, ogfilesih57p1_c2_v1; the A7 IV's ogfilesih57p1_v1 ran, F1017). Each HEVC step
+# replaces the AVC step of its size (they share comb row 9, so level 19 refuses the second). Built by helper_c2/build_c2_write.sh, emulated by
+# helper_c2/emu_c2_write.py and build/run_ogfile_sih_emu_ports.py --build a7c2_201. Not run on an A7C II.
+PINS.update({
+    (19, "ogfilesi2560_c2_v1"): "fbd1aebb8f0625ee387ff36771705674ed2148959458ee2299a1bc8fda6a0a46",
+    (20, "ogfilesi2560_c2_v1"): "b430ebc2fe64d65e99b2ec4013d3c1a890797ddc2ac96a16f996f772e5ee1327",
+    (19, "ogfilesi57_c2_v1"): "8f62e2feae696a067f7495a21485991050177d96e1163c8625f91b666966d02d",
+    (20, "ogfilesi57_c2_v1"): "497e227b7bb69029b5d9107ecfe4920982a251bbb8b916a5c9311e7e2268ad15",
+    (19, "ogfilesih2560p1_c2_v1"): "eea0a9460c22ea13eb238e4ff6f772fb2ccb218babc533551120d9caf1e8fd05",
+    (20, "ogfilesih2560p1_c2_v1"): "714d83db63147c41abbbd51cba5c19cf1d299f96a278647ea960646b19113e1d",
+    (19, "ogfilesih57p1_c2_v1"): "1094a819de207c25d21bc9339b6cf270f1ddb6d5b6f54c81ddf28bcce45d42aa",
+    (20, "ogfilesih57p1_c2_v1"): "933125295c202d57533f4d96ec1594d307c3075b6f86d9f773ae3438700f60e4",
+})
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run

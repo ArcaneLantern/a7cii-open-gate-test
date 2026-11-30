@@ -30,8 +30,26 @@ for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2; do
   done
 done
 MPS=(ogfile2560_hs_s_c2_v1 ogfile57r300_c2_v1 ogfile57_c2_v1 ogfile2560_hs_s_c2_v2 ogfile57r300m1_c2_v4)
+# 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K (AVC) and its HEVC variant, one more level 19 / 20 step after the state's encoder step
+MPS+=(ogfilesi2560_c2_v1 ogfilesi57_c2_v1 ogfilesih57p1_c2_v1 ogfilesih2560p1_c2_v1)
 if [ -f expected_mp_lcdcycle_c2_v1.h ]; then MPS+=(lcdcycle_c2_v1); fi
+if [ -f expected_mp_hevc25_c2_v1.h ]; then MPS+=(hevc25_c2_v1); fi      # 2026-12-01: XAVC S 4K 4:2:2 as HEVC, appFw.so's two code words (modding/OGHEVC25_PORT.md)
 for D in "${MPS[@]}"; do
+  for L in 19 20; do
+    "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
+# 2026-12-01: the 6.9K state (6912x2880) of the A7 IV's F908 on the A7C II (modding/OG69K_PORT.md): sensor sides (NTSC, PAL), output size, encoder steps
+for D in ogan7008_c2_v1 ogan7008_880_c2_v1; do
+  for L in 5 6; do
+    "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+      readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_ogan69cp_c2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_ogan69cp_c2_v1.so"; OUT+=("level${L}_ogan69cp_c2_v1")
+done
+for D in ogfile69r300m1_c2_v4 ogfile69_c2_v1; do
   for L in 19 20; do
     "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done

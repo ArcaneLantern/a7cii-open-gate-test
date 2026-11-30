@@ -3508,7 +3508,11 @@ __attribute__((noinline)) static int pb_block_ok(u64 b)
 }
 
 /* A pointer entry: its line, and PB_STOCK (load base + its stock target), PB_TARGET (a block of ours + its offset), PB_OTHER or PB_UNREAD. */
+#ifdef PB_PTR_VOLATILE            /* a design with one pointer entry: its header makes the table volatile so the compiler keeps it (check_built finds it) */
+static int pb_ptr_state(const volatile struct pb_ptr *p)
+#else
 static int pb_ptr_state(const struct pb_ptr *p)
+#endif
 {
     u64 v = 0;
     puts_("  ptr "); pb_x(p->va); puts_(" ");
@@ -3616,6 +3620,12 @@ static void pb_run(void)
             if (pb_rd(pb_block_at + 16, &dp, 8) && pb_rd(dp, dw, 24)) {
                 puts_(", data "); pb_x(dp); puts_(": staged "); putnum(dw[0]); puts_(" gets "); putnum(dw[1]);
                 puts_(" commits "); putnum(dw[2]); puts_(" last "); putnum(dw[3]); puts_(" label "); putnum(dw[4]); puts_(" id "); pb_x(dw[5]);
+#ifdef PB_DATA_WORDS                    /* a read-only variant that prints the block's whole data page words (a design's own diagnostics) */
+                {
+                    u32 dwx[PB_DATA_WORDS];
+                    if (pb_rd(dp, dwx, sizeof dwx)) { puts_("\ndata words:"); for (u64 i = 0; i < PB_DATA_WORDS; i++) { puts_(" "); pb_x(dwx[i]); } }
+                }
+#endif
             }
             puts_("\n");
         } else puts_("no block in place\n");

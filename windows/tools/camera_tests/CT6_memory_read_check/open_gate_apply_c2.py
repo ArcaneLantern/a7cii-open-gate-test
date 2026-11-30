@@ -124,6 +124,73 @@ STATES = {
                          "--rate100 gives the encoder step with the menu's own bit rate.",
                          "IF THE CAMERA RESTARTS OR FREEZES: say so, with the camera_private folders."]},
 }
+# 2026-12-01 (the owner: "port the additional open gate modes and framerates from the FX2 repo ... add them all as options"): open gate BEYOND 5.7K on a
+# camera set to PAL (XAVC S 4K 25p, drive mode 0x880): five sizes up to 6528x4288, the FX2 kit's pull request 18 (a contributor's; each size ran on a PAL FX2
+# 1.01, 2026-11-28) ported to the A7C II 2.01 by build/build_og_beyond57k.py (modding/OGBEYOND57K_PORT.md). They take the place of the 5.7K state's steps 2-4.
+# NOT RUN on an A7C II. 6144x4096 and up record 4:2:0 8-bit at 100M (4:2:2 does not fit above ~25 MP).
+BEYOND_SIZES = ('5760x4224', '6144x3968', '6144x4096', '6528x4224', '6528x4288')
+PIXEL_ASPECT = {'5760x4224': '1.100', '6144x3968': '0.969', '6144x4096': '1.000', '6528x4224': '0.971', '6528x4288': '0.985'}
+REC_422 = {'5760x4224': True, '6144x3968': True, '6144x4096': True, '6528x4224': False, '6528x4288': False}
+BEYOND = {}
+BEYOND['5760x4224'] = (
+    step(5, 'og5760x4224n880_c2_v1', "the full-height picture, 5760x4224 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 1.100)"),
+    step(16, 'og5760x4224cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 5760x4224"),
+    step(19, 'ogfile5760x4224_c2_v1', "the encoder side for 5760x4224 at 300 Mbps, I and P pictures only, and the MP4 headers saying 5760x4224"))
+BEYOND['6144x3968'] = (
+    step(5, 'og6144x3968n880_c2_v1', "the full-height picture, 6144x3968 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.969)"),
+    step(16, 'og6144x3968cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6144x3968"),
+    step(19, 'ogfile6144x3968_c2_v1', "the encoder side for 6144x3968 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6144x3968"))
+BEYOND['6144x4096'] = (
+    step(5, 'og6144x4096n880_c2_v1', "the full-height picture, 6144x4096 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 1.000)"),
+    step(16, 'og6144x4096cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6144x4096"),
+    step(19, 'ogfile6144x4096_c2_v1', "the encoder side for 6144x4096 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6144x4096"))
+BEYOND['6528x4224'] = (
+    step(5, 'og6528x4224n880_c2_v1', "the full-height picture, 6528x4224 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.971)"),
+    step(16, 'og6528x4224cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6528x4224"),
+    step(19, 'ogfile6528x4224_c2_v1', "the encoder side for 6528x4224 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6528x4224"))
+BEYOND['6528x4288'] = (
+    step(5, 'og6528x4288n880_c2_v1', "the full-height picture, 6528x4288 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.985)"),
+    step(16, 'og6528x4288cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6528x4288"),
+    step(19, 'ogfile6528x4288_c2_v1', "the encoder side for 6528x4288 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6528x4288"))
+for _size, (_pic, _out, _enc) in BEYOND.items():     # the beyond-5.7K states (PAL only: "pal_size"; the sensor step is already the mode-0x880 design)
+    PAL[_pic[1]] = _pic
+    STATES["beyond-" + _size] = {
+        "steps": [DMM, _pic, _out, _enc] + SCREEN, "formats": "XAVC S 4K", "size": _size, "pal_size": True,
+        "title": "Open gate for the Sony A7C II: a %s recording of the whole 3:2 sensor area, beyond 5.7K (PAL only; field test kit)" % _size,
+        "notes": ["Open gate beyond 5.7K on a camera set to PAL: XAVC S 4K 25p, a %s file (pixel aspect %s), 300 Mbps, I and P pictures only," % (_size, PIXEL_ASPECT[_size]),
+                  "MP4 headers saying %s. Set Record Setting to %s." % (_size, "140M 4:2:2 10-bit (100M 4:2:0 8-bit also works)" if REC_422[_size]
+                                                                      else "100M 4:2:0 8-bit (4:2:2 does not fit at this size)"),
+                  "Use a fast card (V90 SD). The camera does not play these files back.",
+                  "Do NOT change the file format or the frame rate while it is applied (on an FX2 a switch to XAVC HS 4K crashed the image processor).",
+                  "These sizes ran on a PAL FX2 (2026-11-28); NOT YET RUN ON AN A7C II. If it fails, say so and send the camera_private folders."]}
+# 2026-12-01 (the owner: "add the 6.9K 2.4x vertical from the a7iv i was privately testing to all 3"): the whole 3:2 sensor area squeezed vertically into
+# 6912x2880 (2.4:1), the A7 IV's anamorphic-native state (F908, ran on an A7 IV, NTSC, XAVC HS 4K 24p) ported (modding/OG69K_PORT.md): sensor ogan7008_c2_v1
+# (PAL: ogan7008_880_c2_v1), output ogan69cp_c2_v1, encoder ogfile69r300m1_c2_v4 (300 Mbps, I and P only, headers 6912x2880; --no-meta: the classic
+# ogfile69_c2_v1, the A7 IV's proven step on this camera's tables).
+PIC_69 = step(5, "ogan7008_c2_v1", "the full-height picture, 7008x2920 out of the first scaler: every sensor column one to one, rows reduced 1.6 times")
+OUT_69 = step(16, "ogan69cp_c2_v1", "four scaler units, a buffer for the output picture (30.8 MB units) and its id in the size table, the output size 6912x2880")
+ENC_69_V4 = step(19, "ogfile69r300m1_c2_v4", "the encoder side for 6912x2880 at 300 Mbps on the 100M settings, I and P pictures only, the MP4 headers saying 6912x2880")
+ENC_69 = step(19, "ogfile69_c2_v1", "the encoder side for 6912x2880: both cores, memory, XAVC HS 4K and XAVC S 4K (the menu's own bit rate, headers 3840x2160)")
+PAL["ogan7008_c2_v1"] = step(5, "ogan7008_880_c2_v1", "the full-height picture, 7008x2920 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p)")
+# 2026-12-01 (the owner: "add in the HEVC S-I change to the public a7iv, fx2 and a7cii repos" and "port the additional ... framerates from the FX2 repo ... both in
+# H265/HEVC options"): the codec options. --si / --si-hevc: one level 19 step right after the state's encoder step (XAVC S-I 4K, AVC all-intra: SI_2560 / SI_57; XAVC S-I
+# 4K recorded as HEVC, I pictures only: SIH_2560 / SIH_57, the design that recorded on an A7 IV at 5.7K, F1017, on this camera's tables). --hevc25: PAL only, the two appFw.so
+# words (hevc25_c2_v1) that make XAVC S 4K 25p 4:2:2 10-bit record HEVC (the FX2 kit's pull request 19, which ran on a PAL FX2). modding/OGSI_PORT.md, OGHEVC25_PORT.md.
+# NOT RUN on an A7C II.
+SI_2560 = step(19, "ogfilesi2560_c2_v1", "XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) at 3840x2560, on top of the encoder step")
+SI_57 = step(19, "ogfilesi57_c2_v1", "XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) at 5760x3840, on top of the encoder step")
+SIH_2560 = step(19, "ogfilesih2560p1_c2_v1", "XAVC S-I 4K recorded as HEVC with I pictures only at 3840x2560 (XAVC HS's I/P channel with a GOP of one picture, Sony's 300 Mbps figures)")
+SIH_57 = step(19, "ogfilesih57p1_c2_v1", "XAVC S-I 4K recorded as HEVC with I pictures only at 5760x3840 (XAVC HS's I/P channel with a GOP of one picture, Sony's 300 Mbps figures)")
+HEVC25 = step(19, "hevc25_c2_v1", "two instructions of the camera application's code: XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC (record path and status path)")
+STATES["size-6912x2880"] = {
+    "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
+    "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
+    "notes": ["The whole 3:2 sensor area (7008x4672) is stored 2.4:1: every sensor column, the rows reduced 1.6 times. With a 1.6x anamorphic lens the file",
+              "has square pixels and needs no de-squeeze. With an ordinary lens the picture looks stretched sideways by 1.6: that is expected.",
+              "6912 wide, not 7008, because the four scaler units take widths in multiples of 128. The MP4 headers say 6912x2880.",
+              "The record settings marked 100M record at about 300 Mbps (peaks to 340): use a fast card (V90 SD). No in-camera playback.",
+              "--no-meta gives the classic encoder step (the A7 IV's, which recorded there: the menu's bit rate, headers 3840x2160).",
+              "NOT YET RUN ON AN A7C II (on an A7 IV the classic step ran, F908). If it fails, say so and send the camera_private folders."]}
 COLD_BOOT = "Cold boot the camera (power off, battery out for 10 seconds). That returns it to stock."
 
 
@@ -376,6 +443,17 @@ def main():
         return collect_main(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
+    ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
+                    "3840x2560 or 5760x3840. NOT YET RUN ON AN A7C II (the A7 IV's 5.7K one ran at 24p, F1014). Set File Format XAVC S-I 4K. A V90 card")
+    ap.add_argument("--si-hevc", dest="si_hevc", action="store_true", help="XAVC S-I 4K recorded as HEVC (H.265), I pictures only: one more encoder step after the state's, at "
+                    "3840x2560 or 5760x3840. NOT YET RUN ON AN A7C II (the A7 IV's 5.7K one ran, F1017). Set File Format XAVC S-I 4K. Sony's 300 Mbps figure: a V90 card. Not "
+                    "with --si, --no-meta or --rate100")
+    ap.add_argument("--hevc25", action="store_true", help="PAL only: two more code words (hevc25_c2_v1) so that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of "
+                    "AVC, at the state's size (the FX2 kit's pull request 19, which ran on a PAL FX2; NOT YET RUN ON AN A7C II). Set XAVC S 4K, 25p, 140M 4:2:2 10-bit. Not "
+                    "with --si, --si-hevc or --rate100")
+    ap.add_argument("--size", choices=BEYOND_SIZES + ("6912x2880",), help="6912x2880 (2.4:1, the whole 3:2 sensor squeezed vertically; NTSC or PAL), or PAL only "
+                    "(the FX2 kit's pull request 18, ported 2026-12-01; NOT YET RUN ON AN A7C II): open gate BEYOND 5.7K, XAVC S 4K 25p at 300 Mbps in this size, in "
+                    "place of the 4K / --real57 state. 6144x4096 and up: record 100M 4:2:0 8-bit")
     ap.add_argument("--rate100", action="store_true", help="5.7K: the encoder step at the menu's own bit rate instead of 300 Mbps on the 100M settings")
     ap.add_argument("--no-meta", action="store_true", help="the encoder step without the MP4 header size: the headers say 3840x2160 as the camera's own (4K: ogfile2560_hs_s_c2_v1; 5.7K: ogfile57r300_c2_v1)")
     ap.add_argument("--cycle", action="store_true", help="add the C2 preview cycle (step 6): in movie mode C2 steps the rear screen 3:2 -> 2:1 -> "
@@ -403,7 +481,16 @@ def main():
         if not re.fullmatch(r"[0-9a-fA-F]{64}", args.remove_library):
             raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
         REMOVE_LIBRARY = args.remove_library.lower()
-    st = STATES["real57" if args.real57 else "default"]
+    if args.size and args.real57:
+        raise SystemExit("--size and --real57 do not go together. Nothing was sent.")
+    beyond = args.size in BEYOND_SIZES
+    if beyond and (args.rate100 or args.no_meta):
+        raise SystemExit("--rate100 and --no-meta do not go with these sizes: they have one encoder step (300 Mbps, headers at the real size). Nothing was sent.")
+    if args.size == "6912x2880" and args.rate100:
+        raise SystemExit("--rate100 does not go with 6912x2880 (--no-meta gives the classic step with the menu's bit rate). Nothing was sent.")
+    if beyond and args.ntsc:
+        raise SystemExit("--size %s is for a camera set to PAL (XAVC S 4K 25p, drive mode 0x880): the sensor steps of these sizes exist for PAL only. Nothing was sent." % args.size)
+    st = STATES[("beyond-" if beyond else "size-") + args.size if args.size else "real57" if args.real57 else "default"]
     steps, formats, size = st["steps"], st["formats"], st["size"]
     if args.cycle and (args.no_cycle or args.no_lcd32):
         raise SystemExit("--cycle needs the rear screen at 3:2 and does not go with --no-cycle or --no-lcd32. Nothing was sent.")
@@ -414,9 +501,42 @@ def main():
     if not (args.cycle or (args.putback and not args.no_cycle)):         # 2026-11-29: the C2 cycle is an option (reported not working)
         steps = [x for x in steps if x != CYCLE]
     if args.no_meta:
-        steps = [{ENC_HS_S_META: ENC_HS_S, ENC_57_META: ENC_57_300}.get(x, x) for x in steps]
+        steps = [{ENC_HS_S_META: ENC_HS_S, ENC_57_META: ENC_57_300, ENC_69_V4: ENC_69}.get(x, x) for x in steps]
     if args.rate100:
         steps = [ENC_57 if x in (ENC_57_300, ENC_57_META) else x for x in steps]
+    if sum(bool(x) for x in (args.si, args.si_hevc, args.hevc25)) > 1:
+        raise SystemExit("--si, --si-hevc and --hevc25 do not go together: one codec choice. Nothing was sent.")
+    if args.si or args.si_hevc or args.hevc25:
+        at = next((i for i, x in enumerate(steps) if x in (ENC_HS_S_META, ENC_HS_S, ENC_57_META, ENC_57_300, ENC_57, ENC_69_V4, ENC_69) + tuple(e for _p, _o, e in BEYOND.values())), None)
+        if at is None:
+            raise SystemExit("This state has no encoder step to put the codec step after. Nothing was sent.")
+        if args.hevc25:
+            if args.ntsc:
+                raise SystemExit("--hevc25 is for a camera set to PAL (XAVC S 4K 25p): on NTSC XAVC HS 4K records HEVC already. Nothing was sent.")
+            if args.rate100:
+                raise SystemExit("--hevc25 does not go with --rate100 (the 300 Mbps encoder steps carry the HEVC edit-list and size sites it needs). Nothing was sent.")
+            if args.size in BEYOND_SIZES and not REC_422[args.size]:
+                raise SystemExit("--hevc25 changes XAVC S 4K 4:2:2 10-bit only, and %s records 4:2:0 8-bit (AVC at 100M): it would do nothing there. Nothing was sent." % args.size)
+            steps = steps[:at + 1] + [HEVC25] + steps[at + 1:]
+            formats = "XAVC S 4K"
+            st = dict(st, formats="XAVC S 4K", notes=st["notes"] + [
+                "HEVC at 25p: XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) (140M; also 100M). Do not use XAVC S 4K 24p at 200M or 280M, 4:2:2 at 30p / 50p / 60p, or change",
+                "the file format or the frame rate while it is applied. It ran on a PAL FX2 (stock picture and 5.7K); NOT YET RUN ON AN A7C II."])
+        else:
+            kind = {"3840x2560": "2560", "5760x3840": "57"}.get(st["size"])
+            if kind is None or args.size:
+                raise SystemExit("--si and --si-hevc go with the 3840x2560 and 5760x3840 states (not with --size). Nothing was sent.")
+            if args.si_hevc and (args.no_meta or args.rate100):
+                raise SystemExit("--si-hevc does not go with --no-meta or --rate100: its MP4 track takes the real size from the encoder step's header sites. Nothing was sent.")
+            add = {("si", "2560"): SI_2560, ("si", "57"): SI_57, ("hevc", "2560"): SIH_2560, ("hevc", "57"): SIH_57}[("hevc" if args.si_hevc else "si", kind)]
+            steps = steps[:at + 1] + [add] + steps[at + 1:]
+            formats = "XAVC S-I 4K"
+            st = dict(st, formats="XAVC S-I 4K", notes=st["notes"] + (
+                ["XAVC S-I 4K is recorded as HEVC (H.265) with I pictures only: every frame a sync sample, Sony's 300 Mbps figure (not the menu's 240M / 250M), a rate-control",
+                 "pulse about every tenth frame. Set File Format XAVC S-I 4K (24p 240M / 25p 250M). A V90 card. The A7 IV's 5.7K one ran (F1017); NOT YET RUN ON AN A7C II."]
+                if args.si_hevc else
+                ["XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit) is set up as well as XAVC HS 4K and XAVC S 4K. Set File Format XAVC S-I 4K (24p 240M / 25p 250M). A V90 card.",
+                 "The A7 IV's 5.7K step ran (F1014); NOT YET RUN ON AN A7C II."]))
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
@@ -427,12 +547,12 @@ def main():
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
     if args.dry_run or args.selftest:
-        steps = for_family(steps, "PAL" if args.pal else "NTSC")
+        steps = for_family(steps, "PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC")
         return offline("--dry-run" if args.dry_run else "--selftest", putback_steps(steps) if args.putback else steps, one=not replug)
 
     say(st["title"] if not args.putback else "Put back the open-gate state of the Sony A7C II, step by step")
     say("-" * 78)
-    family = "PAL" if args.pal else "NTSC" if args.ntsc else ask_family()
+    family = "PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC" if args.ntsc else ask_family()
     steps, rate = for_family(steps, family), RATE[family]
     if args.putback:
         steps = putback_steps(steps)

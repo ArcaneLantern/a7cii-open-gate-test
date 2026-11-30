@@ -1,0 +1,12 @@
+#!/bin/bash
+# Sony A7C II (firmware 2.01): put the 6.9K state back to stock step by step (a cold boot does the same).
+# FIELD TEST KIT (the 4K and 5.7K states have recorded on a contributor's A7C II). Writes TEMPORARY settings into the camera's memory. A cold boot (battery out for 10 seconds) returns it to stock.
+# Extra options are passed on, e.g.  --ntsc  --pal  --cycle  --dsq-menu  --replug  --dry-run  --selftest  --no-lcd32  --rate100  --no-meta
+VERSION="1.0"
+printf '\033]0;%s\007' "A7C II open gate putback 6.9k - kit $VERSION"
+echo "==== A7C II open gate putback 6.9k, kit $VERSION: open_gate_apply_c2.py 4ec5215c2451 ===="
+cd "$(dirname "$0")" || exit 1
+"$PWD/run.sh" apply --size 6912x2880 --putback "$@"
+rc=$?
+echo "(A7C II open gate putback 6.9k, kit $VERSION, finished)"
+exit $rc

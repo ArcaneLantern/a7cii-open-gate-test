@@ -159,3 +159,17 @@ It is READ-ONLY: no library is sent, nothing is written or deleted. It reads the
 kit patches or relies on (about 150 MB in all, so it can take a few minutes; `--small` leaves out the three big ones), compares each
 with Sony's 2.01, and keeps the files that differ in the newest `camera_private` folder, with `collect_report.txt`. Zip that folder
 (on the phone: Export logs) and send it: with those files the kit can be built for that camera's software too.
+
+## More modes and codecs (kit 1.0, 2026-12-01)
+
+Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each design was rebuilt on the A7C II 2.01's own tables and emulated against its own files. Every step still writes nothing unless the camera holds the 2.01 stock bytes. Each option is also in the desktop window and in the phone app (Size, Recording format).
+
+| What | How | Where it ran before |
+|---|---|---|
+| **6.9K, 6912 x 2880 (2.4:1)**: the whole 3:2 sensor squeezed vertically (rows reduced 1.6 times), for 1.6x anamorphic lenses; NTSC or PAL; 300 Mbps, headers 6912x2880 | `open_gate_6.9k.cmd` / `.command` / `.sh`, or `--size 6912x2880` (`--no-meta`: the classic encoder step) | the classic step recorded on an A7 IV (2026-11-20) |
+| **Open gate beyond 5.7K, PAL only**: 5760x4224, 6144x3968, 6144x4096, 6528x4224, 6528x4288; XAVC S 4K 25p; 6144x4096 and up record 100M 4:2:0 8-bit | `open_gate_beyond_5.7k_pal.cmd` (5760x4224; add `--size 6528x4288` etc.) | each size ran on a PAL FX2 (2026-11-28) |
+| **XAVC S-I 4K (AVC All-Intra)** at 3840x2560 or 5760x3840 | `--si` | 5.7K ran on an A7 IV (24p) |
+| **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
+| **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
+
+`--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.

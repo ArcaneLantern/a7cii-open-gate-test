@@ -37,6 +37,21 @@ IDS, RECS, REC, COUNT, VTABLE = 0xDE99D4, 0x25DC04C, 0x170, 30, 0xDEAC48
 LM_AT = 0x7F82D15000
 RESULT = E.RESULT
 DEFAULT_DESIGN = E.DESIGN
+# 2026-12-01: the 6.9K state (6912x2880) designs the loops below also run (modding/OG69K_PORT.md): sensor sides, output size, encoder steps
+EXTRA_SENSOR = ("ogan7008_c2_v1", "ogan7008_880_c2_v1")
+EXTRA_WORDS = ("ogan69cp_c2_v1",)
+EXTRA_MP = ("ogfile69r300m1_c2_v4", "ogfile69_c2_v1")
+# 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K (AVC) and its HEVC variant, each one more level 19 / 20 step after the state's encoder step
+SI_MP = ("ogfilesi2560_c2_v1", "ogfilesi57_c2_v1", "ogfilesih57p1_c2_v1", "ogfilesih2560p1_c2_v1")
+SI_ON = {"ogfilesi2560_c2_v1": ("ogfile2560_hs_s_c2_v2", "ogfilesih2560p1_c2_v1"), "ogfilesih2560p1_c2_v1": ("ogfile2560_hs_s_c2_v2", "ogfilesi2560_c2_v1"),
+         "ogfilesi57_c2_v1": ("ogfile57r300m1_c2_v4", "ogfilesih57p1_c2_v1"), "ogfilesih57p1_c2_v1": ("ogfile57r300m1_c2_v4", "ogfilesi57_c2_v1")}   # design: (state's step, the step that excludes it)
+
+
+# 2026-12-01 (session BEYOND, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on PAL, five sizes (build/build_og_beyond57k.py): sensor, output and encoder steps
+BEYOND_SIZES = ("5760x4224", "6144x3968", "6144x4096", "6528x4224", "6528x4288")
+BEYOND_SENSOR = tuple("og%sn880_c2_v1" % s for s in BEYOND_SIZES)
+BEYOND_WORDS = tuple("og%scp_c2_v1" % s for s in BEYOND_SIZES)
+BEYOND_MP = tuple("ogfile%s_c2_v1" % s for s in BEYOND_SIZES)
 
 
 def ex(rel):
@@ -165,7 +180,7 @@ def main():
         return True
 
     # ---- levels 5 and 6: sensor sites and the stored record
-    for name in ("ogsq_c2_v1", "og57n_c2_v1", "ogsq880_c2_v1", "og57n880_c2_v1"):
+    for name in ("ogsq_c2_v1", "og57n_c2_v1", "ogsq880_c2_v1", "og57n880_c2_v1") + EXTRA_SENSOR + BEYOND_SENSOR:
         d = design(name)
         rec = json.loads((ROOT / d["stored_record"]["evidence"]).read_text(encoding="utf8"))
         index = d["mode_index"]
@@ -274,12 +289,13 @@ def main():
         m = Mem(image)
         for k, (w, h, mid) in enumerate(srows):
             m.write(t_ + 8 * k, struct.pack("<2HI", w, h, mid))
-        for lo, hi in ((parse_dmmcfg.RAM["a7c2_201"]["id_rows"] & ~0xFFF, parse_dmmcfg.RAM["a7c2_201"]["id_keys"] + 0x2000),):
+        for lo, hi in ((parse_dmmcfg.RAM["a7c2_201"]["id_rows"] & ~0xFFF, parse_dmmcfg.RAM["a7c2_201"]["id_keys"] + 0x2000),
+                       (parse_dmmcfg.RAM["a7c2_201"]["unit_records"] & ~0xFFF, parse_dmmcfg.RAM["a7c2_201"]["unit_records"] + 0x6000)):   # + the unit records (BEYOND: key 0x5f2's sizes)
             for a in range(lo, hi, 0x1000):
                 m.write(a, bytes(srv.uc.mem_read(a, 0x1000)))
         m.page(0x1A533A0)                                     # the setting bytes: zero
         return m
-    for name in ("outsz2560_c2_v1", "og57cp_c2_v3", "lcdfill_c2_v2"):
+    for name in ("outsz2560_c2_v1", "og57cp_c2_v3", "lcdfill_c2_v2") + EXTRA_WORDS + BEYOND_WORDS:
         d = design(name)
         w_allowed = {}
         for s in d["sites"]:
@@ -328,7 +344,7 @@ def main():
                                  + b"%x-%x r-xp 00000000 fc:8f 55354                          /usr/lib/libmpr.so\n" % (LM_AT, LM_AT + lspan)
                                  + b"%x-%x ---p %08x fc:8f 55354                          /usr/lib/libmpr.so\n" % (LM_AT + lspan, LM_AT + lspan + 0x10000, lspan)
                                  + b"7f8b936000-7f8b991000 r-xp 00000000 fc:8f 55344                          /usr/lib/libsencore.so\n")
-    for name in ("ogfile2560_hs_s_c2_v1", "ogfile57r300_c2_v1", "ogfile57_c2_v1", "ogfile2560_hs_s_c2_v2", "ogfile57r300m1_c2_v4"):
+    for name in ("ogfile2560_hs_s_c2_v1", "ogfile57r300_c2_v1", "ogfile57_c2_v1", "ogfile2560_hs_s_c2_v2", "ogfile57r300m1_c2_v4") + EXTRA_MP + SI_MP + BEYOND_MP:
         fl = design(name)
         sts = {"av-cam.bin": [], "libmpr.so": []}
         for p in fl["patches"]:
@@ -362,6 +378,39 @@ def main():
         ok(not r.bad and a == av and m == lm0 and "NOT DONE" in t, f"{name} level 19 with a libmpr.so write lost: everything put back")
         r, t, a, m = mp(19, av, lm0, stale=[sts["av-cam.bin"][3][0]])
         ok(not r.bad and a == av and m == lm0 and "NOT DONE" in t, f"{name} level 19 with the kernel's view not following a write: everything put back")
+
+    # ---- the S-I steps on top of their state's encoder step (the step's sites are applied to the memory first), and refused while the other S-I step is applied
+    def sites_of(name):
+        fl = design(name)
+        s = {"av-cam.bin": [], "libmpr.so": []}
+        for p in fl["patches"]:
+            s[p["binary"]].append((int(p["file_off"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])))
+        return s
+
+    def put(blob, sites):
+        b = bytearray(blob)
+        for o, old_b, new_b in sites:
+            assert bytes(b[o:o + len(old_b)]) == old_b, hex(o)
+            b[o:o + len(new_b)] = new_b
+        return bytes(b)
+
+    def mpx(libname, L, av_mem, lm_mem):
+        r = E.Run(lib(libname), L, mfiles, dirs, {E.AVCAM_PHYS: av_mem}, own={LM_AT: lm_mem})
+        r.kview_fail = False
+        r.go()
+        return r, r.writes.get(RESULT, b"").decode("utf8", "replace"), bytes(r.phys[E.AVCAM_PHYS]), bytes(r.uc.mem_read(LM_AT, lspan))
+    for si, (s4, other) in SI_ON.items():
+        S4, SI, OT = sites_of(s4), sites_of(si), sites_of(other)
+        av4, lm4 = put(av, S4["av-cam.bin"]), put(lm0, S4["libmpr.so"])
+        both_av, both_lm = put(av4, SI["av-cam.bin"]), put(lm4, SI["libmpr.so"])
+        r, t, a, m = mpx(f"level19_{si}", 19, av4, lm4)
+        ok(not r.bad and "DONE" in t and a == both_av and m == both_lm, f"{si} level 19 on top of {s4}: DONE, the state's sites and its own, every other byte unchanged")
+        r, t, a, m = mpx(f"level20_{si}", 20, both_av, both_lm)
+        ok(not r.bad and "DONE" in t and a == av4 and m == lm4, f"{si} level 20 on top of {s4}: DONE, the state again, byte for byte")
+        oav, olm = put(av4, OT["av-cam.bin"]), put(lm4, OT["libmpr.so"])
+        r, t, a, m = mpx(f"level19_{si}", 19, oav, olm)
+        ok(not r.bad and "!! " in t and "nothing is written" in t and "DONE" not in t and a == oav and m == olm and not r.pwrites and not r.map_writes,
+           f"{si} level 19 with {other} applied: refused, nothing is written (they share comb row 9)")
 
     if (HERE / "libJit_c2_level19_lcdcycle_c2_v1.so").is_file():
         lc = design("lcdcycle_c2_v1")
@@ -406,6 +455,16 @@ def main():
         ok(not r.bad and m == bytes(bad) and not r.pwrites, "lcdcycle_c2_v1 level 19 with the bytes after the hook not the file's: nothing is written")
     else:
         print("NOTE  lcdcycle_c2_v1 libraries not built: skipped")
+    # 2026-12-01 (modding/OGHEVC25_PORT.md): hevc25_c2_v1, appFw.so's two VideoParamComb words (XAVC S 4K 4:2:2 as HEVC): helper_c2/emu_hevc25_c2.py (22 checks,
+    # every one of the 361 guard rows flipped in turn; about 2 minutes)
+    if (HERE / "libJit_c2_level19_hevc25_c2_v1.so").is_file():
+        sys.path.insert(0, str(HERE))
+        import emu_hevc25_c2
+        for text in emu_hevc25_c2.run(say=lambda m: None):
+            fail.append("hevc25_c2_v1: " + text)
+        print("PASS  hevc25_c2_v1 levels 19 / 20 (emu_hevc25_c2.py, 22 checks)" if not any(f.startswith("hevc25_c2_v1") for f in fail) else "FAIL  hevc25_c2_v1 (see helper_c2/emu_hevc25_c2.py)")
+    else:
+        print("NOTE  hevc25_c2_v1 libraries not built: skipped")
     print("ALL PASS" if not fail else "FAILED: %d" % len(fail))
     return 1 if fail else 0
 

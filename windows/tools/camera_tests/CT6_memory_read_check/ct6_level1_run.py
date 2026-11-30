@@ -291,6 +291,50 @@ DESIGN_LIBS = {"fhband_v1": {5: ("libJit_level5_fhband_v1.so", "982d2ea9d8916246
                # recording needs for id 0x60c (F707, F708; the firmware's allocator: evidence/hardware/dmm_server_id_0x43f_keys_compared.json).
                "og57cp_v3": {16: ("libJit_level16_og57cp_v3.so", "eb14cbfff320dd8b23e5fd70326a115fc23350029e7dbe187b9979301dd6d599"),
                              17: ("libJit_level17_og57cp_v3.so", "5cf92e5debd2400bc9440e5859436394f8fccbc90c290a1a8e9f75a407fe8a32")},
+               # 2026-12-01 (session BEYOND; build/build_og_beyond57k.py, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on a camera set to PAL, the five sizes of
+               # the FX2's pull request 18 (5760x4224, 6144x3968, 6144x4096, 6528x4224, 6528x4288). Each size = sensor step (levels 5/6/8: og57n880_v1's cells and
+               # stored record with the size's two first-stage records, drive mode 0x880), output step (levels 16/17: og57cp_v3 with the size and, from 6144x4096
+               # up, the three key-0x5f2 output units enlarged) and encoder step (levels 18/19/20: ogfile57r300m1_v4 at the size). Not run on an A7 IV.
+               "og5760x4224n880_v1": {5: ("libJit_level5_og5760x4224n880_v1.so", "e4d933fea900e7f0e606eb2dddee1dbdbe13d90e0457cf12f84011553a00e51f"),
+                                      6: ("libJit_level6_og5760x4224n880_v1.so", "9747807088ad476a276d46759753c0a8bec6a04823422642d81b68fda022f26f"),
+                                      8: ("libJit_level8_og5760x4224n880_v1.so", "297151d47af797130e5e1215b7988aa1ebbb562da7738ebbed5679c53e174a6f")},
+               "og5760x4224cp_v1": {16: ("libJit_level16_og5760x4224cp_v1.so", "07da30c4a51a574890e1dd337df90466a6d5d7e1bcc8401a5cca723796171b26"),
+                                    17: ("libJit_level17_og5760x4224cp_v1.so", "9f49bd6b8c509d7d395ca223ab445504fdff711f156a2a9566406ca3ce2e7271")},
+               "ogfile5760x4224_v1": {18: ("libJit_level18_ogfile5760x4224_v1.so", "4b9f1418bf0a564c6cd2931b2ca587ce9d843ce6d103f8dc508356efa3b6a7b8"),
+                                      19: ("libJit_level19_ogfile5760x4224_v1.so", "6792f9588e57d5caf769a619402c6849d6d5ce96a60b77094895bc86da690c4b"),
+                                      20: ("libJit_level20_ogfile5760x4224_v1.so", "7f2ec5bd4ba29232153a09c2ea1a8b976bd8b7e0bee64f34b584118b91ef5d7b")},
+               "og6144x3968n880_v1": {5: ("libJit_level5_og6144x3968n880_v1.so", "1d05e419e9925f5599ab573af45504240025ddd38d8b05c22fb2607d155a2aae"),
+                                      6: ("libJit_level6_og6144x3968n880_v1.so", "1efcf14bc8331e8205cd8a26b41a3132d23e64d084a80931473070674dd0b718"),
+                                      8: ("libJit_level8_og6144x3968n880_v1.so", "42bd90b9962a8a2218773b72da0246d3a724544ef93dc82655b9ee5ed769d415")},
+               "og6144x3968cp_v1": {16: ("libJit_level16_og6144x3968cp_v1.so", "09d6f463f768978bb22bec855aedc4ea6b3114e35c24af8a04f894a2643fa282"),
+                                    17: ("libJit_level17_og6144x3968cp_v1.so", "26f04fac17918ebf6b3948d9160a07f3fa64b4372050fd2415aef1b06b2a6b44")},
+               "ogfile6144x3968_v1": {18: ("libJit_level18_ogfile6144x3968_v1.so", "7f336584d4304b775af340f0b7811bc1a76b1dd6c9ad4c27bffac6971b356a43"),
+                                      19: ("libJit_level19_ogfile6144x3968_v1.so", "8a960593f90982c91d84111788d9ecc840c45310915a47b5773bb20bbd7c973d"),
+                                      20: ("libJit_level20_ogfile6144x3968_v1.so", "ed5da8a370ca93599b4966abd6df0b7f1b695064778cd813fc31f33c75cc0cda")},
+               "og6144x4096n880_v1": {5: ("libJit_level5_og6144x4096n880_v1.so", "582f4d37a70917f3923d844a3020d59b3970e106ee1856bbf3aceb41a5888611"),
+                                      6: ("libJit_level6_og6144x4096n880_v1.so", "854d7c906decbec2b95a406086f001173537d442eee2aa59ae10c8cd73e6b481"),
+                                      8: ("libJit_level8_og6144x4096n880_v1.so", "8d12d0f5497496b06f92db32551ca7f839577f1532f8e8967c1da1157625b5e6")},
+               "og6144x4096cp_v1": {16: ("libJit_level16_og6144x4096cp_v1.so", "7bc0e6cccee89e4e655b598d5c5285dd02f6d76b89cf6ebfb506d23d0b3d4318"),
+                                    17: ("libJit_level17_og6144x4096cp_v1.so", "00724184e2f073cdaf602c8d3ebf1751396eb6d51175d24c6a483301f78a1aee")},
+               "ogfile6144x4096_v1": {18: ("libJit_level18_ogfile6144x4096_v1.so", "b7a6b1a056a3a4d40396099ca9672ba7112a488a37f8fbc993f858a32701b27f"),
+                                      19: ("libJit_level19_ogfile6144x4096_v1.so", "1825d687bbd65f7d1944acbe3447d941a0e1574009798e8f2aa090a2923ddb4b"),
+                                      20: ("libJit_level20_ogfile6144x4096_v1.so", "63f09facd1f3ea41ada252566f5d988ce25f71dc714b4599e145d56281317453")},
+               "og6528x4224n880_v1": {5: ("libJit_level5_og6528x4224n880_v1.so", "42334812835351d2a5f55fbe87b8f8468dd32e14a90006a13d9b82abeae0117d"),
+                                      6: ("libJit_level6_og6528x4224n880_v1.so", "dd1fa1bbc8f681e4a55460ca4d56b57137032f8772895ef54edb5d20cd8cf021"),
+                                      8: ("libJit_level8_og6528x4224n880_v1.so", "3333e4557871d2c2b243333199469a185ba0ccb37d785ff87f20f4c57f8195af")},
+               "og6528x4224cp_v1": {16: ("libJit_level16_og6528x4224cp_v1.so", "f3dd35c99fad8bce41af82ee5870e55912479b6224f9c0a259e51a45df04cbdb"),
+                                    17: ("libJit_level17_og6528x4224cp_v1.so", "927625852de94a122b75754dbad598b5ae60ff8420d4ba94fedfef247d464abe")},
+               "ogfile6528x4224_v1": {18: ("libJit_level18_ogfile6528x4224_v1.so", "e25a46a10e94fd009a6b39648b097fbc4b9918deb8f94874657106584c18ee68"),
+                                      19: ("libJit_level19_ogfile6528x4224_v1.so", "8e0078b7ccb8e5543783bdf1a1fb78c7ece1b6dc85162c4f19fd7109dfcf7af1"),
+                                      20: ("libJit_level20_ogfile6528x4224_v1.so", "1651afa59bbdb9380a319e2297fbb080677b58dffbdba19737c811a79de0c0c8")},
+               "og6528x4288n880_v1": {5: ("libJit_level5_og6528x4288n880_v1.so", "515768c2f58bd26ad1cf442484b2d5aea5273d7f460620ba82a3e683a7f2664c"),
+                                      6: ("libJit_level6_og6528x4288n880_v1.so", "d3b6f41a4c2a3ba3384e4f1ffdcda8a443b5930a8078265cf6bc47610bbf4f18"),
+                                      8: ("libJit_level8_og6528x4288n880_v1.so", "59e040cceeb1dd453d380892ee1690a7422ed0851fc013940fa497cb3fead60d")},
+               "og6528x4288cp_v1": {16: ("libJit_level16_og6528x4288cp_v1.so", "7a98a8c4ab2d62d1417bb3a8bff55ff10e8c723e17492198d6aacdcb552c3c24"),
+                                    17: ("libJit_level17_og6528x4288cp_v1.so", "6710b2d264d016ebf408403dbabd4e7ddaae24373be751a7579bc3b3118d0e7a")},
+               "ogfile6528x4288_v1": {18: ("libJit_level18_ogfile6528x4288_v1.so", "f8bc989dcea5d14a82272ec75681d67d60442974fc7308e92f2b208c10dbf2d4"),
+                                      19: ("libJit_level19_ogfile6528x4288_v1.so", "b782c7ac913fb99ddbe1776cba202b54d42c9ab3a8e25a5df8225382b5863dcb"),
+                                      20: ("libJit_level20_ogfile6528x4288_v1.so", "e461e1de95d9c97f558285626b5711dbc71b13f8d22b945eebbe77e08932773a")},
                # dmmslot8_v1 (2026-11-24; build/build_dmm_slot8.py): trial 3 of the 5.7K cadence trials in RAM after start-up: layout 0x8b's two units on
                # key 0x5f2, layout 0x49's scene-0 limit 3 -> 2, and the start-up's key-to-layout lookup of keys 0x5f2 and 0x6a3 (0x94 first). Room for
                # eight 30.8 MB output planes (four pictures) instead of six. Goes after og57cp_v3. 10 words, 20 guards. Not run on a camera.
@@ -459,6 +503,13 @@ DESIGN_LIBS = {"fhband_v1": {5: ("libJit_level5_fhband_v1.so", "982d2ea9d8916246
                "ogfilesih57p3_v1": {18: ("libJit_level18_ogfilesih57p3_v1.so", "3bcf4066e30f219179f9c6a0c05ff035d85fbb67c6c5b26ce6c75bbd03d1d739"),
                                     19: ("libJit_level19_ogfilesih57p3_v1.so", "4266fef9a657418aee507751f307d0daf3878a3dce9b41b044455efe1ff98ab8"),
                                     20: ("libJit_level20_ogfilesih57p3_v1.so", "afcd051c49614ba64f558811da424e075c65df6120da0959998b99e30bf206de")},
+               # 2026-12-01 (fork F2, modding/OGSI_PORT.md): the p1 design at 3840x2560, INSTEAD of ogfilesi2560_v1 after ogfile2560_hs_s_v2 (each
+               # refuses while the other is applied: they share comb row 9's raster). The same sites as ogfilesih57p1_v1 at 3840x2560 (rows for the
+               # first core 1280) plus +0x4c 8640 -> 5760 in both profiles (1.5 x the width, as Sony's own two-core HEVC profiles). 28 + 2 sites.
+               # Emulated (build/run_ogfile_sih_emu_ports.py --build a7iv_602); never run on a camera.
+               "ogfilesih2560p1_v1": {18: ("libJit_level18_ogfilesih2560p1_v1.so", "928d01bb40c066c439d65d9ebee6729e3aba0c1904f19e17d98b453d09065e05"),
+                                      19: ("libJit_level19_ogfilesih2560p1_v1.so", "ee296a456f87cb84170f00796c4e92057fb938572a04e00ef6bcdfc82bab0912"),
+                                      20: ("libJit_level20_ogfilesih2560p1_v1.so", "a65e2c22777ac24e5f9bda7c96572c7823fad8564911c106e213ff4fa7e72105")},
                # ogfilesh25_v1 (2026-11-26; build/build_ogfile_sh25.py; the owner: "change the 25p XAVC S mode to actually use HEVC", a proof of
                # concept): one more step after either state's step 4 (ogfile2560_hs_s_v2 or ogfile57r300m1_v4). libmpr only, three table entries:
                # comb row 2 (XAVC S 4K 4:2:2 10-bit) codec AVC -> HEVC, its MP4 track-config case -> row 7's (hvc1), m_vpcSt row 2 codec -> HEVC.
@@ -472,11 +523,30 @@ DESIGN_LIBS = {"fhband_v1": {5: ("libJit_level5_fhband_v1.so", "982d2ea9d8916246
                "ogfilesh25m1_v1": {18: ("libJit_level18_ogfilesh25m1_v1.so", "6552ec062d3d47679232ac8e5fc6002c9a87516811ebecefdb11f5ee2d336b3c"),
                                    19: ("libJit_level19_ogfilesh25m1_v1.so", "183092ad9d2492663452611f85dbe4e2ebe40c8701e97e328ed1dca129d9f0fd"),
                                    20: ("libJit_level20_ogfilesh25m1_v1.so", "4d5ad53546fc4f1bd614655ffcdfc8c58aad2699760282bb6b766a7452b2ccaf")},
+               # hevc25_v1 (2026-12-01; build/build_hevc25.py; the FX2 repo's "HEVC at 25p on PAL" ported, modding/OGHEVC25_PORT.md): two instruction words of
+               # appFw.so's code, `mov w0,#2` -> `mov w0,#7` (VideoParamComb 2 AVC -> 7 HEVC, the XAVC HS 4K 4:2:2 stream) in mpr_SetMovieRecParam (0x361df24)
+               # and convert2MovieMainParams (0x36183f4), guarded over the whole of the first function; the record word first, put back in reverse.
+               # libmpr and av-cam.bin are not touched: apply it after the state's encoder step (it needs no other). Not run on an A7 IV.
+               "hevc25_v1": {18: ("libJit_level18_hevc25_v1.so", "9c88690eec488642adae9d7bf3f93d67bf8422ffb2b56e90e9285acfea4bbc06"),
+                             19: ("libJit_level19_hevc25_v1.so", "ac4b24cad1872c91be03a892a831109f82a15a4f87813bde73867897050c6132"),
+                             20: ("libJit_level20_hevc25_v1.so", "6aacec36a41808acb4125236bdecb8ac30385b5ab524c2a83427dbacd62c5982")},
                # ogfile69_v1 (2026-11-20; build/build_og57.py --raster 6912 2880): the same 209 sites for a 6912x2880 picture (2.4:1): rows for the
                # first core 1440, +0x4c 10368, Level 6. The codec's own calculation asks less memory than for 5760x3840. Not run on a camera.
                "ogfile69_v1": {18: ("libJit_level18_ogfile69_v1.so", "15bccab5d034cabaf90b153c1e288193456a57a9dc1d01c774dbc323633dcdc3"),
                                19: ("libJit_level19_ogfile69_v1.so", "a3a6e068c53bc49adecfb48e55894c5310effdfa8fe0948123c03350165b32e0"),
                                20: ("libJit_level20_ogfile69_v1.so", "4f571c140f127159ff49fafe8905f471d407ba9ad56cb9fe36c584822c7dea75")},
+               # ogan7008_880_v1 (2026-12-01; build/build_mode880.py): ogan7008_v1 moved to drive mode 0x880 (25p on a camera set to PAL), as og57n880_v1 is
+               # og57n_v1's. Same eleven cells and stored-record bytes as og57n880_v1, the two records carry the 7008x2920 geometry. Not run on a camera.
+               "ogan7008_880_v1": {5: ("libJit_level5_ogan7008_880_v1.so", "c05b6b42a762b0ce1ef13a3923fd792384fda04b74f8fa276029465110fade5f"),
+                                   6: ("libJit_level6_ogan7008_880_v1.so", "b623e614cc660be22c4082a94b53e44e2e29eceb4d27ddd5ae5b650857182435"),
+                                   8: ("libJit_level8_ogan7008_880_v1.so", "d703b1ed925f1d33a87ed97927e4dc49de47efe4bee9cd08ffe83f5dab54b20b")},
+               # ogfile69r300m1_v4 (2026-12-01; build/build_og57.py --raster 6912 2880 --name ogfile69_v1 --rate300 --m1all --meta): ogfile69_v1 (which ran,
+               # F908) with the 5.7K state's later improvements, as ogfile57r300m1_v4: 300 Mbps on the 100M settings, M = 1 everywhere, the HEVC edit list
+               # at 0, the MP4 headers (tkhd, stsd, PROF) saying 6912x2880. The same 310 sites as ogfile57r300m1_v4, the raster-dependent bytes aside.
+               # Not run on a camera (build/run_og57_emu.py ogfile69r300m1_v4, build/emu_mp4_meta_69k.py).
+               "ogfile69r300m1_v4": {18: ("libJit_level18_ogfile69r300m1_v4.so", "0faf74e3fc52f9715a6ea9ae054dad4d4a516573ee5f82a24550ed2880852a89"),
+                                     19: ("libJit_level19_ogfile69r300m1_v4.so", "ce9336515168f7d2f2c3f00e422bef09a26bc784251ba24f0da514159c635811"),
+                                     20: ("libJit_level20_ogfile69r300m1_v4.so", "952f4e6632037bf3fa22480dad488f479b8667ea4bad86fa512987cda502b83f")},
                # 2026-11-26, Super 35 open gate at 50p / 59.94p (build/build_og57.py --raster W H --rates 0,1 --meta): the 26 descriptors of XAVC HS 4K
                # and XAVC S 4K at coding-rate codes 0 (59.94p) and 1 (50p), one core -> both cores, raster, profiles (+0x4c, rows for the first
                # core), Level 6; unit-type row 3 in the 5.7K order; comb rows 0/2/5/7; clip row 1; the MP4 header sizes. 23.98p/25p/29.97p are
@@ -2432,9 +2502,9 @@ def main():
     parser.add_argument("--level", type=int, choices=sorted(set(LIBS) | {13, 14, 16, 17, 18, 19, 20, 23, 24, 25, 31, 32, 36, 37, 38, 40}), default=1, help="which pinned build to use (default 1)")
     parser.add_argument("--design", choices=["og4k_data_v1"] + sorted(DESIGN_LIBS), default="og4k_data_v1",
                         help="for levels 5, 6 and 8: whose site table (default og4k_data_v1); for levels 13 and 14: dmmwb4080_v1 or dmmwb4688_v1; "
-                             "for levels 16 and 17: outsz2560_v1, og2560e4_v1, og57cp_v1, og57cp_v2, og57cp_v3, dmmslot8_v1, dmmslot8_v2 or lcdfill_v1; for level 18: ogfile2560_hs_v1, ogfile2560_s_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1 or ogfilesih57p3_v1; "
+                             "for levels 16 and 17: outsz2560_v1, og2560e4_v1, og57cp_v1, og57cp_v2, og57cp_v3, dmmslot8_v1, dmmslot8_v2 or lcdfill_v1; for level 18: ogfile2560_hs_v1, ogfile2560_s_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1, ogfilesih57p3_v1 or ogfilesih2560p1_v1; "
                              "for levels 19 and 20: ogfile2560_hs_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, "
-                             "ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1 or ogfilesih57p3_v1 (the XAVC S-I 4K step, after the state's own), ogfilesh25_v1 or ogfilesh25m1_v1 (XAVC S 4K 4:2:2 as HEVC, after the state's own); "
+                             "ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1, ogfilesih57p3_v1 or ogfilesih2560p1_v1 (the XAVC S-I 4K step, after the state's own), ogfilesh25_v1 or ogfilesh25m1_v1 (XAVC S 4K 4:2:2 as HEVC, after the state's own); "
                              "for levels 36, 37 and 38: dsqmenu_v7 (the De-Squeeze Display menu item, nine choices, in movie and on stills), "
                              "dsqmenu_v6 (nine choices, movie only: v5 plus 2.55:1 and 1.7V for a 1.7x lens), "
                              "dsqmenu_v5 (seven choices incl. turned-lens pillarbox, labels, a movie custom key; v4 with shorter labels), dsqmenu_v4, dsqmenu_v3, or the earlier dsqmenu_v2 / dsqlabel_v1")

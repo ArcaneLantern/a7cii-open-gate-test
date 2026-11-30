@@ -1,0 +1,203 @@
+{
+ "design": "hevc25_c2_v1",
+ "title": "ILCE-7CM2 2.01: XAVC S 4K 4:2:2 10-bit (25p 140M on PAL) recorded as HEVC 4:2:2 10-bit by two instructions of appFw.so's code (VideoParamComb 2 -> 7: the XAVC HS 4K 4:2:2 stream)",
+ "generated_by": "build/build_hevc25.py",
+ "family": "appfw-hevc25",
+ "library": "appFw.so",
+ "build": "a7c2_201",
+ "ported_from": "the FX2 1.01 steps rdD / s25D (rdhevc.c, s25hevc.c; pull request 19, hevc25p.md; ran on a PAL FX2 on 2026-11-28)",
+ "artifact_sha256": {
+  "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+ },
+ "rates": [
+  "25p"
+ ],
+ "camera_setting": "PAL: File Format XAVC S 4K, 25p, Record Setting 140M 4:2:2 10-bit (NTSC: 24p 100M 4:2:2 10-bit, the same words; XAVC HS 4K 24p is HEVC already there)",
+ "goes_with": "either open-gate state, as two more sites after the state's encoder step (ogfile2560_hs_s_v2 / ogfile57r300m1_v4 and their fallbacks): those already set the XAVC HS 4K 4:2:2 descriptors this request finds (#428 at 25p class 24, #406 at 24p class 26) to the state's size; or on a stock camera (HEVC 3840x2160 25p)",
+ "write_order": "the record site, then the status site; the reverse order to put back (the FX2's rdD, s25D / s25E, rdE)",
+ "functions": {
+  "record": {
+   "function": "0x3574174",
+   "size": 5144,
+   "dispatch_br": "0x35745a0",
+   "table": "0x4c8e068",
+   "table_entry_bytes": 2,
+   "entries": 8,
+   "vpc_by_format": {
+    "5": [
+     4,
+     13
+    ],
+    "6": [
+     5,
+     7
+    ],
+    "7": [
+     0,
+     2
+    ],
+    "8": [
+     1,
+     3
+    ],
+    "9": [
+     9,
+     9
+    ],
+    "10": [
+     10,
+     10
+    ],
+    "11": [
+     12,
+     12
+    ],
+    "12": [
+     1,
+     1
+    ]
+   },
+   "site": "0x3574950",
+   "site_offset_in_function": "0x7d4"
+  },
+  "status": {
+   "function": "0x356d220",
+   "size": 11304,
+   "first_dispatch_br": "0x356d2a0",
+   "table": "0x4c8de14",
+   "arms": 7,
+   "arm_stores": {
+    "5": [
+     [
+      "0x356d424",
+      4
+     ]
+    ],
+    "6": [
+     [
+      "0x356d60c",
+      5
+     ]
+    ],
+    "7": [
+     [
+      "0x356d820",
+      2
+     ]
+    ],
+    "8": [
+     [
+      "0x356da3c",
+      3
+     ]
+    ],
+    "9": [
+     [
+      "0x356dc70",
+      9
+     ]
+    ],
+    "10": [
+     [
+      "0x356de5c",
+      10
+     ]
+    ],
+    "11": [
+     [
+      "0x356e04c",
+      12
+     ]
+    ]
+   },
+   "site": "0x356d820",
+   "site_offset_in_function": "0x600",
+   "movie_predicate": "0x2d465d0",
+   "movie_predicate_code": [
+    "cmp w0, #0x1d",
+    "b.hi #0x2d46604",
+    "mov x2, #1",
+    "mov x3, #0xffff",
+    "lsl x1, x2, x0",
+    "movk x3, #0x2fc1, lsl #16",
+    "tst x1, x3",
+    "mov w0, #0",
+    "b.ne #0x2d466b4",
+    "mov w0, w2",
+    "mov x2, #0x103e0000",
+    "tst x1, x2",
+    "b.ne #0x2d466b4",
+    "stp x29, x30, [sp, #-0x30]!",
+    "mov w2, #0xa2a",
+    "mov x29, sp"
+   ]
+  }
+ },
+ "guard_ranges": [
+  {
+   "file_off": "0x0",
+   "len": 16,
+   "why": "the ELF header"
+  },
+  {
+   "file_off": "0x356d220",
+   "len": 132,
+   "why": "convert2MovieMainParams from its first instruction to its first dispatch (the exposure-mode predicate call and the file-format dispatch)"
+  },
+  {
+   "file_off": "0x356d684",
+   "len": 428,
+   "why": "convert2MovieMainParams' arm of file format 7 (XAVC S 4K) up to the store of its VideoParamComb"
+  },
+  {
+   "file_off": "0x3574174",
+   "len": 5144,
+   "why": "mpr_SetMovieRecParam, all of it (file format -> VideoParamComb)"
+  },
+  {
+   "file_off": "0x4c8de14",
+   "len": 14,
+   "why": "convert2MovieMainParams' first dispatch table"
+  },
+  {
+   "file_off": "0x4c8e068",
+   "len": 16,
+   "why": "mpr_SetMovieRecParam's file-format dispatch table"
+  }
+ ],
+ "guard_rows": 361,
+ "guard_bytes": 5742,
+ "while_applied": [
+  "every XAVC S 4K 4:2:2 10-bit recording asks the recorder for HEVC (VideoParamComb 7); 25p 140M on PAL is the target",
+  "do not use XAVC S 4K 24p at 200M or 280M (the encoder has no HEVC 4K 24p at those rates), nor 30p, 50p or 60p 4:2:2 at the open-gate size",
+  "XAVC S 4K 4:2:0 8-bit (VideoParamComb 0), XAVC S-I and every HD format are not touched",
+  "do not change the file format or the frame rate while it is applied"
+ ],
+ "not_checked": [
+  "on an ILCE-7CM2: nothing of this design has run (the FX2 words it ports ran on a PAL FX2)",
+  "that the exposure-mode predicate's first group is the one used in movie mode (read from its masks, as on the FX2)",
+  "3840x2560 at 25p in HEVC (the FX2's two runs were the stock 3840x2160 picture and 5760x3840)"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "vpc-record",
+   "file_off": "0x3574950",
+   "va": "0x3574950",
+   "old": "40008052",
+   "new": "e0008052",
+   "code": true,
+   "note": "mpr_SetMovieRecParam: the record path's VideoParamComb of XAVC S 4K 4:2:2 10-bit (the FX2's rdD): mov w0,#2 -> mov w0,#7"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "vpc-status",
+   "file_off": "0x356d820",
+   "va": "0x356d820",
+   "old": "40008052",
+   "new": "e0008052",
+   "code": true,
+   "note": "convert2MovieMainParams, movie group: the status / remaining-time copy of the same value (the FX2's s25D): mov w0,#2 -> mov w0,#7"
+  }
+ ]
+}

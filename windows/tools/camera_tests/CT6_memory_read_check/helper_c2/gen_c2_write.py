@@ -123,6 +123,14 @@ FRAMES = ((0xEC4310, 0xEC4388), (0xEC4388, 0xEC4400), (0xEC4400, 0xEC4478))
 WORD_REGIONS = {"outsz2560_c2_v1": ((SIZE_TABLE,), ()),
                 "og57cp_c2_v3": ((SIZE_TABLE, SETTING, ID_ROWS), ((0x1A533AC, 0x1A533BC), KEY_LISTS)),
                 "lcdfill_c2_v2": ((FIT,) + FRAMES, ((0x1F8EF8, 0x1F8F8C),))}
+# 2026-12-01 (session BEYOND; build/build_og_beyond57k.py): the beyond-5.7K output designs are og57cp_c2_v3's with the output size and, from 6144x4096
+# up, the size fields of the three unit records of key 0x5f2 (records at 0x257d124 + 0x14 x n; the key word at +8): sites the size fields, guards the key
+# and the attributes with the next record's first word.
+BEYOND_UNIT_KEYS = (0x2580E1C, 0x2580E30, 0x2580E44)
+for _s in ("5760x4224", "6144x3968", "6144x4096", "6528x4224", "6528x4288"):
+    WORD_REGIONS["og%scp_c2_v1" % _s] = (WORD_REGIONS["og57cp_c2_v3"][0] + tuple((r + 4, r + 8) for r in BEYOND_UNIT_KEYS),
+                                         WORD_REGIONS["og57cp_c2_v3"][1] + tuple(x for r in BEYOND_UNIT_KEYS for x in ((r, r + 4), (r + 8, r + 16))))
+WORD_REGIONS["ogan69cp_c2_v1"] = WORD_REGIONS["og57cp_c2_v3"]          # 2026-12-01: the 6.9K output size = og57cp_c2_v3's sites with another size word
 
 
 def words_header(name):
@@ -184,6 +192,18 @@ def mp_header(name):
     for x in d["descriptors"]:
         o = DESC + x["descriptor"] * 0x90 + 0x28
         assert struct.unpack_from("<I", av, o)[0] == x["profile_key"]
+        if x.get("key_changed"):
+            # 2026-12-01 (build_ogfile_sih.py, the HEVC S-I designs; as gen_expected.py --mp): the descriptor's key is one of the design's sites, so it
+            # cannot be a guard. Guarded instead: the descriptor's request fields (+0x04 .. +0x13: input rate, rate code, +0x0c, quality class), which say it
+            # is the row the design means, and the key word (+0x20) of the profile row the new key names, which says that row is the one it rewrites.
+            r = DESC + x["descriptor"] * 0x90 + 0x04
+            g_av.append((r, av[r:r + 16]))
+            tabs_ = ((0x39BCCC + AV_SHIFT, 373), (0x3B32CC + AV_SHIFT, 316))
+            pk = [b + k * 0x100 + 0x20 for b, n in tabs_ for k in range(n) if struct.unpack_from("<I", av, b + k * 0x100 + 0x20)[0] == x["new_profile_key"]]
+            assert len(pk) == 1, (x["new_profile_key"], pk)
+            if all(a != pk[0] for a, _ in g_av):
+                g_av.append((pk[0], av[pk[0]:pk[0] + 4]))
+            continue
         g_av.append((o, av[o:o + 4]))
     g_lm = [(0, lm[:16])]
     for off, _, old, new in tabs["libmpr.so"]:
@@ -282,15 +302,36 @@ def mp_appfw_header(name="lcdcycle_c2_v1"):
     return {"sites": len(sites), "hooks": len(hooks), "guards": len(g_lib), "mapped": hex(mapped), "cave": hex(cave0)}
 
 
+def mp_hevc25_header(name="hevc25_c2_v1"):
+    """2026-12-01 (modding/OGHEVC25_PORT.md): hevc25_c2_v1, two instruction words of appFw.so's code (build/build_hevc25.py): the record word of
+    mpr_SetMovieRecParam and the status word of convert2MovieMainParams, `mov w0,#2` -> `mov w0,#7`. The header is written by
+    build_hevc25.write_header (the A7 IV's gen_expected.py --mp calls it too): guards over the whole record function and the path to the status word,
+    the file's first 16 bytes, and this kit's two av-cam.bin rows (nothing is written there)."""
+    import build_hevc25
+    av = (EX / "nflasha3/av-cam.bin").read_bytes()
+    r = build_hevc25.write_header(name, OUT, av_guards(av), HEAD % name, "2.01")
+    return r
+
+
 if __name__ == "__main__":
     for n in ("ogsq_c2_v1", "og57n_c2_v1", "ogsq880_c2_v1", "og57n880_c2_v1"):
         print("sites header", n, sites_header(n))
     print("dmm header:", dmm_header())
     for n in ("outsz2560_c2_v1", "og57cp_c2_v3", "lcdfill_c2_v2"):
         print("words header", n, words_header(n))
-    for n in ("ogfile2560_hs_s_c2_v1", "ogfile57r300_c2_v1", "ogfile57_c2_v1", "ogfile2560_hs_s_c2_v2", "ogfile57r300m1_c2_v4"):
+    for n in ("ogfile2560_hs_s_c2_v1", "ogfile57r300_c2_v1", "ogfile57_c2_v1", "ogfile2560_hs_s_c2_v2", "ogfile57r300m1_c2_v4",
+              "ogfilesi2560_c2_v1", "ogfilesi57_c2_v1", "ogfilesih57p1_c2_v1", "ogfilesih2560p1_c2_v1"):          # 2026-12-01: XAVC S-I 4K (AVC), and as HEVC (fork F2)
+        print("mp header", n, mp_header(n))
+    # 2026-12-01: the 6.9K (6912x2880, 2.4:1, anamorphic-native) state of the A7 IV (F908) on the A7C II (modding/OG69K_PORT.md)
+    for n in ("ogan7008_c2_v1", "ogan7008_880_c2_v1"):
+        print("sites header", n, sites_header(n))
+    for n in ("ogan69cp_c2_v1",):
+        print("words header", n, words_header(n))
+    for n in ("ogfile69r300m1_c2_v4", "ogfile69_c2_v1"):
         print("mp header", n, mp_header(n))
     if (DES / "lcdcycle_c2_v1.json").exists():
         print("mp header, C2 routine:", mp_appfw_header())
     else:
         print("lcdcycle_c2_v1.json not built yet: no appFw header")
+    if (DES / "hevc25_c2_v1.json").exists():                       # 2026-12-01: XAVC S 4K 4:2:2 as HEVC (appFw.so's two VideoParamComb words)
+        print("mp header, HEVC words:", mp_hevc25_header())
