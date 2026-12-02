@@ -183,6 +183,12 @@ def mask_instance_id(instance_id):
     return "\\".join(parts)
 
 
+def mask_device_rows(rows):
+    """Copies of the device rows for the saved session log: the Windows instance id ends in the device's USB serial number, which
+    must not be stored (testers zip and send the session folders). print_pnp always masked what it printed; the log held the raw rows."""
+    return [dict(r, instance_id=mask_instance_id(r["instance_id"])) if isinstance(r.get("instance_id"), str) else dict(r) for r in rows]
+
+
 def mask_serial(serial):
     return ("***" + serial[-2:]) if serial and len(serial) > 2 else "***"
 
@@ -358,7 +364,7 @@ def unmount_sony_disks(session):
     writing to the card is cut off. Unmount only: the card is not ejected and nothing is written to it. Stops when
     the camera can't be found in the I/O Registry: its card might still be mounted."""
     rows = ioreg_sony_devices()
-    session.log("pnp", label="before the unmount", devices=rows)
+    session.log("pnp", label="before the unmount", devices=mask_device_rows(rows))
     if not rows or any("error" in r for r in rows):
         raise StopTest("the camera was not found in the macOS I/O Registry, so its memory card could not be unmounted "
                        "(%s). Nothing was sent" % (rows[0]["error"] if rows else "no Sony USB device listed"))
@@ -379,7 +385,7 @@ def unmount_sony_disks_linux(session):
     and nothing is written to it). Needs root, as the linux launchers run this. Stops when the
     camera can't be found in /sys/bus/usb: its card might still be mounted."""
     rows = sysfs_sony_devices()
-    session.log("pnp", label="before the unmount", devices=rows)
+    session.log("pnp", label="before the unmount", devices=mask_device_rows(rows))
     if not rows or any("error" in r for r in rows):
         raise StopTest("the camera was not found in /sys/bus/usb, so its memory card could not be unmounted "
                        "(%s). Nothing was sent" % (rows[0]["error"] if rows else "no Sony USB device listed"))
@@ -399,7 +405,7 @@ def unmount_sony_disks_linux(session):
 
 def print_pnp(session, label):
     rows = pnp_sony_devices()
-    session.log("pnp", label=label, devices=rows)
+    session.log("pnp", label=label, devices=mask_device_rows(rows))
     print("Sony USB devices %s shows (%s):" % (OS_NAME, label))
     for r in rows:
         if "error" in r:
