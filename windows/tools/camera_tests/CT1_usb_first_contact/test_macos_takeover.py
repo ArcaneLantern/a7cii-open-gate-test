@@ -37,18 +37,45 @@ def hub(*children):
 class FakeSession:
     def __init__(self):
         self.events = []
+        self.logged = []
+        self.said = []
 
     def log(self, kind, **fields):
         self.events.append(kind)
+        self.logged.append((kind, fields))
 
     def say(self, text):
-        pass
+        self.said.append(text)
+
+
+class FakeUsbDevice:
+    def __init__(self, session, active_after_reset=False):
+        self.session = session
+        self.active_after_reset = active_after_reset
+        self.checked_interfaces = []
+
+    def is_kernel_driver_active(self, interface):
+        self.checked_interfaces.append(interface)
+        self.session.events.append("verify")
+        if isinstance(self.active_after_reset, BaseException):
+            raise self.active_after_reset
+        return self.active_after_reset
+
+
+class FakeBackend:
+    def __init__(self, dev):
+        self.dev = dev
+
+
+_UNSET = object()
 
 
 class FakeDriver:
-    def __init__(self, session, refuse=False):
+    def __init__(self, session, refuse=False, backend=_UNSET):
         self.session = session
         self.refuse = refuse
+        if backend is not _UNSET:
+            self.backend = backend
 
     def reset(self):
         if self.refuse:
@@ -86,11 +113,16 @@ class IoregListing(unittest.TestCase):
 
 
 class Takeover(unittest.TestCase):
-    def take_over(self, tops, euid=0, unmount_code=0, refuse=False):
+    def take_over(self, tops, euid=0, unmount_code=0, refuse=False, active_after_reset=_UNSET, backend=_UNSET):
         self.session = FakeSession()
+        self.dev = None
+        if active_after_reset is not _UNSET:
+            self.dev = FakeUsbDevice(self.session, active_after_reset=active_after_reset)
+            backend = FakeBackend(self.dev)
+        driver = FakeDriver(self.session, refuse, backend=backend)
         with mock.patch.object(c.subprocess, "run", fake_run(tops, unmount_code)), \
                 mock.patch("os.geteuid", return_value=euid, create=True):     # Windows has no os.geteuid
-            service.take_over_from_macos(self.session, FakeDriver(self.session, refuse))
+            service.take_over_from_macos(self.session, driver)
         return self.session.events
 
     def test_unmounts_before_detaching(self):
@@ -116,8 +148,50 @@ class Takeover(unittest.TestCase):
         self.assertNotIn("detach", self.session.events)
 
     def test_stops_when_macos_keeps_its_driver(self):
-        with self.assertRaisesRegex(c.StopTest, "did not let go"):
+        with self.assertRaisesRegex(c.StopTest, "did not let go.*Terminal"):
             self.take_over([camera()], refuse=True)
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertIn("macos_detach_failed", self.session.events)
+
+    def test_normal_detach_verifies_interface_and_reports_release(self):
+        events = self.take_over([camera()], active_after_reset=False)
+        self.assertEqual(self.dev.checked_interfaces, [0])
+        self.assertLess(events.index("unmount"), events.index("detach"))
+        self.assertLess(events.index("detach"), events.index("verify"))
+        self.assertIn("macOS let go of the camera", self.session.said)
+
+    def test_stops_when_detach_is_a_silent_noop(self):
+        with self.assertRaisesRegex(c.StopTest, "did not let go.*Terminal"):
+            self.take_over([camera()], active_after_reset=True)
+        self.assertEqual(self.dev.checked_interfaces, [0])
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertIn(("macos_detach_still_active", {"interface": 0}), self.session.logged)
+
+    def test_stops_when_detach_verification_raises_usb_error(self):
+        with self.assertRaisesRegex(c.StopTest, "did not let go.*Other error.*Terminal"):
+            self.take_over([camera()], active_after_reset=usb.core.USBError("Other error"))
+        self.assertEqual(self.dev.checked_interfaces, [0])
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertTrue(any(kind == "macos_detach_check_failed" and fields.get("interface") == 0
+                            and "Other error" in fields.get("error", "")
+                            for kind, fields in self.session.logged))
+
+    def test_continues_when_backend_does_not_implement_kernel_driver_check(self):
+        self.take_over([camera()], active_after_reset=NotImplementedError("unsupported"))
+        self.assertEqual(self.dev.checked_interfaces, [0])
+        self.assertIn("macOS let go of the camera", self.session.said)
+
+    def test_continues_when_driver_has_no_backend_dev(self):
+        for label, backend in (
+            ("no_backend_attr", _UNSET),
+            ("backend_none", None),
+            ("dev_none", FakeBackend(None)),
+            ("dev_without_check", FakeBackend(object())),
+        ):
+            with self.subTest(case=label):
+                events = self.take_over([camera()], backend=backend)
+                self.assertIn("detach", events)
+                self.assertIn("macOS let go of the camera", self.session.said)
 
 
 if __name__ == "__main__":
