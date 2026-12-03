@@ -116,6 +116,27 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level check (read-only)",
+   "args": [
+    "--xml3x2-check"
+   ],
+   "text": "READ-ONLY check (level 36) for xml3x2_c2_v1: inspects all 7 guards and 8 sites in libmpr.so. Zero writes."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level fix only (untested on A7C II)",
+   "args": [
+    "--xml3x2-only"
+   ],
+   "text": "Standalone RAM-only libmpr.so fix (xml3x2_c2_v1, level 37): updates M01.XML VideoLayout to live open-gate dimensions (4K/5.7K/6.9K/beyond-5.7K) without bogus 16:9 and fixes Long-GOP AVC avcC level; stock 1080p/720p/16:9 untouched. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II (mechanism hardware-proven on ZV-E1 2.02)."
+  },
+  {
+   "name": "Put back 3:2 XML sidecar + AVC level fix",
+   "args": [
+    "--xml3x2-putback"
+   ],
+   "text": "Put back xml3x2_c2_v1 (level 38): restores hook 0x24f64c first, then AVC level and cave in libmpr.so. A cold boot does the same."
   }
  ],
  "choices": [
@@ -242,6 +263,14 @@
    "text": "Two atomic RAM-only steps (ddxbase_a7cii_v1, Issue #12): redirects open-gate defect-pixel lookup (NTSC 24p and PAL 25p) to Sony's full-sensor 0x8000 BASE list; stock 16:9, S35, and still modes pass through untouched. With a put back: restores the commit word first, then zeroes the cave. OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON AN A7C II (same mechanism hardware-proven on ZV-E1 2.02)."
   },
   {
+   "name": "Scoped 3:2 XML sidecar + AVC level fix (untested on A7C II)",
+   "args": [
+    "--xml3x2"
+   ],
+   "default": false,
+   "text": "One RAM-only step in libmpr.so (xml3x2_c2_v1, level 37; with --putback: level 38): updates M01.XML VideoLayout to live open-gate dimensions (4K/5.7K/6.9K/beyond-5.7K) without bogus 16:9 and fixes Long-GOP AVC level; stock 1080p/720p/16:9 untouched. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II (identical mechanism hardware-proven on ZV-E1 2.02)."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -252,6 +281,7 @@
  ],
  "extra": [
   "--big6",
+  "--xml3x2",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
