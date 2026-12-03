@@ -130,6 +130,11 @@ PINS.update({
     (20, "ogfilesih2560p1_c2_v1"): "714d83db63147c41abbbd51cba5c19cf1d299f96a278647ea960646b19113e1d",
     (19, "ogfilesih57p1_c2_v1"): "1094a819de207c25d21bc9339b6cf270f1ddb6d5b6f54c81ddf28bcce45d42aa",
     (20, "ogfilesih57p1_c2_v1"): "933125295c202d57533f4d96ec1594d307c3075b6f86d9f773ae3438700f60e4",
+    # cardspeed_c2_v1 (contrib/a7cii/cardspeed): movie card-speed check off (2 NOPs in libmpr.so RateCheck::GetMediaTransferRateInh).
+    # OFFLINE-EMULATED ONLY (28/28 Unicorn checks pass); NOT YET RUN ON PHYSICAL A7C II HARDWARE (hardware-proven on ZV-E1 #32 and FX30).
+    (18, "cardspeed_c2_v1"): "8c68e94389dd0c077bf177e53a9861e9d0e5d5c280d0b4c5ee2cc5fa2499ac5c",
+    (19, "cardspeed_c2_v1"): "b7cc851a3f31313b2cf45e8facd796479184b6eca09e70945bd8c2600db08cd9",
+    (20, "cardspeed_c2_v1"): "92917ecf4f6b0665314772454257a0c8951fe8068ee0c6741fdd29308e5a2e92",
 })
 # ddxbase_a7cii_v1 (Issue #12, contrib/a7cii/ddxbase): open-gate dead/hot-pixel fix in cpapp-b.bin RAM.
 # Atomic 2-step build: step 1 writes 39 Thumb-2 cave words into dead-zero .text tail 0xc2ff40..0xc2ffdc (ddxbase_cave_c2_v1);
