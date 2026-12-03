@@ -1,0 +1,101 @@
+{
+ "design": "xml3x2_c2_v1",
+ "build": "a7c2_201",
+ "camera": "A7C II, firmware 2.01 (offline-emulated only, NOT yet run on physical A7C II hardware)",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "artifact_sha256": {
+  "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9"
+ },
+ "window": [
+  "0x6e260",
+  "0x6e2c0"
+ ],
+ "hooks": [
+  "0x24f64c"
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e260",
+   "va": "0x6e260",
+   "old": "40243000000000000101000018050000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e270",
+   "va": "0x6e270",
+   "old": "00000000000000005824300000000000",
+   "new": "88ba40791f013c7141010054ea1200f0",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e280",
+   "va": "0x6e280",
+   "old": "01010000420d00000000000000000000",
+   "new": "480d4bb90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e290",
+   "va": "0x6e290",
+   "old": "702430000000000001010000fd0c0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e2a0",
+   "va": "0x6e2a0",
+   "old": "00000000000000008824300000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e2b0",
+   "va": "0x6e2b0",
+   "old": "01010000",
+   "new": "ed840714",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x21ee44",
+   "va": "0x21ee44",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x24f64c",
+   "va": "0x24f64c",
+   "old": "80be4079",
+   "new": "057bf817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x6e260 (COMMIT LAST)"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7C II camera"
+ ]
+}
