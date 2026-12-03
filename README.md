@@ -171,5 +171,6 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **XAVC S-I 4K (AVC All-Intra)** at 3840x2560 or 5760x3840 | `--si` | 5.7K ran on an A7 IV (24p) |
 | **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
+| **Scoped 3:2 XML sidecar + Long-GOP AVC level fix (`xml3x2_c2_v1`)**: fixes `M01.XML` / embedded NRT `VideoLayout` to live open-gate dimensions (`3840x2560`, `5760x3840`, `6912x2880`, beyond-5.7K) without bogus `aspectRatio="16:9"` (Gyroflow `<Device>` intact) and fixes Long-GOP XAVC S `avcC` level (`0x21ee44`: `b.eq` -> `b.hs`). Stock 1080p/720p/16:9 untouched. | `xml3x2_apply.cmd` / `.command` / `.sh`, `--xml3x2`, or `--xml3x2-check` / `--xml3x2-only` / `--xml3x2-putback` | **Offline-emulated only (`contrib/a7cii/xml3x2/`) — NOT yet run on physical A7C II hardware.** Identical mechanism hardware-proven on ZV-E1 2.02 (`ArcaneLantern/zve1-open-gate-test#35`). |
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.

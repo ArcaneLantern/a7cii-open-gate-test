@@ -99,6 +99,17 @@ CYCLE = step(19, "lcdcycle_c2_v1", "the C2 key steps the rear-screen preview 3:2
 # step 5 (lcdfill_c2_v2) sets up, so it goes last and needs step 5; with --cycle the cycle's words are the menu's own (asserted at build).
 DSQ_MENU = (step(37, "dsqmenu_c2_v1", "the De-Squeeze Display menu item: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V in movie "
                  "and on stills, and a custom key (dsqmenu_c2_v1)") if (37, "dsqmenu_c2_v1") in P.PINS else None)
+# Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_c2_v1, contrib/a7cii/xml3x2): RAM-only libmpr.so patch.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (identical mechanism hardware-proven on ZV-E1 2.02, ArcaneLantern/zve1-open-gate-test#35).
+XML3X2_CHECK = step(36, "xml3x2_c2_v1", "read-only check for xml3x2_c2_v1 (7 guards + 8 sites in libmpr.so; zero writes)")
+XML3X2 = step(37, "xml3x2_c2_v1", "scoped 3:2 XML sidecar (.rela.dyn cave at 0x6e260 + hook at 0x24f64c LAST) + Long-GOP AVC level fix (0x21ee44) in libmpr.so")
+XML3X2_PB = step(38, "xml3x2_c2_v1", "put back xml3x2_c2_v1 (hook 0x24f64c FIRST, then AVC level and cave in libmpr.so)")
+XML3X2_NOTES = [
+    "Scoped 3:2 XML sidecar + Long-GOP AVC level fix (xml3x2_c2_v1): reads live open-gate (w, h) from g_videoParamComb[0] (0x2cdb0c) so",
+    "M01.XML reports the true open-gate size (3840x2560, 5760x3840, 6912x2880, beyond-5.7K) without a bogus aspectRatio='16:9' tag,",
+    "and fixes Long-GOP XAVC S avcC level (0x21ee44: b.eq -> b.hs -> L5.1/5.2/6.0). Stock 1280x720, 1920x1080, 3840x2160 are 100% untouched.",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (identical mechanism hardware-proven on ZV-E1 2.02).",
+]
 MENU_LINES = ["     MENU > Display Option > De-Squeeze Display (movie or stills; the item Sony hides on the A7C II): 3:2, 2:1, 2.25:1, 2.39:1,",
               "     2.55:1 (1.7x), and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees (bars left and right). One setting",
               "     for both: a choice sets the movie and the stills preview. To put it on a key: MENU > Setup > Custom Key (movie or stills),",
@@ -303,6 +314,8 @@ def outcome(folder, facts_key):
         return True, "done", sha
     if f.get("nothing_to_do"):
         return True, "already in place, nothing to do", sha
+    if facts_key == "level3638" and f.get("verdict") in ("READY", "APPLIED"):
+        return True, "check " + f["verdict"], sha
     why = "; ".join((f.get("refused") or []) + (f.get("problems") or [])) or "see the lines above"
     return False, ("a step failed and was put back: " if f.get("undone") else "not done: ") + why, sha
 
@@ -519,11 +532,81 @@ def ddx_fix_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def xml3x2_standalone(mode, argv):
+    """Standalone read-only check (--xml3x2-check), apply (--xml3x2-only), or putback (--xml3x2-putback) of xml3x2_c2_v1.
+    Ignores unrelated open-gate choices from the desktop window; respects --dry-run, --selftest, --replug."""
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = "--replug" in argv
+    st_step = {"check": XML3X2_CHECK, "apply": XML3X2, "putback": XML3X2_PB}[mode]
+    steps = [st_step]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    titles = {
+        "check": "Read-only check for xml3x2_c2_v1 (scoped 3:2 XML sidecar + AVC level) on the Sony A7C II",
+        "apply": "Scoped 3:2 XML sidecar + Long-GOP AVC level fix (xml3x2_c2_v1) for the Sony A7C II",
+        "putback": "Put back xml3x2_c2_v1 (scoped 3:2 XML sidecar + AVC level) on the Sony A7C II",
+    }
+    say(titles[mode])
+    say("-" * 78)
+    say()
+    if mode == "check":
+        say("This is READ-ONLY (zero memory writes): checks all 7 guards and 8 sites in libmpr.so.")
+    else:
+        say("This writes TEMPORARY bytes into libmpr.so RAM (not flash, not settings).")
+        say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in XML3X2_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say({"check": "DONE: xml3x2_c2_v1 read-only check finished.",
+         "apply": "DONE: xml3x2_c2_v1 APPLIED (RAM only).",
+         "putback": "DONE: xml3x2_c2_v1 PUT BACK."}[mode])
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
     if "--ddx-fix-only" in sys.argv[1:]:
         return ddx_fix_standalone(sys.argv[1:])
+    xml_modes = [m for f, m in (("--xml3x2-check", "check"), ("--xml3x2-only", "apply"), ("--xml3x2-putback", "putback")) if f in sys.argv[1:]]
+    if len(xml_modes) > 1:
+        raise SystemExit("--xml3x2-check, --xml3x2-only and --xml3x2-putback do not go together. Nothing was sent.")
+    if xml_modes:
+        return xml3x2_standalone(xml_modes[0], sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -552,6 +635,11 @@ def main():
                                                            "(cave at 0xc2ff40, then single commit word at 0x8dfc24) redirecting open-gate DDX lookup to "
                                                            "Sony's full-sensor 0x8000 BASE list. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ddx-fix-only", action="store_true", help="apply (or with --putback, put back) only the open-gate dead/hot-pixel fix (2 atomic steps)")
+    ap.add_argument("--xml3x2", action="store_true", help="scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_c2_v1, level 37 in libmpr.so; "
+                                                          "with --putback: level 38). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
+    ap.add_argument("--xml3x2-check", action="store_true", help="read-only check for xml3x2_c2_v1 in libmpr.so (level 36; zero writes)")
+    ap.add_argument("--xml3x2-only", action="store_true", help="apply only xml3x2_c2_v1 (standalone or on top of open gate)")
+    ap.add_argument("--xml3x2-putback", action="store_true", help="put back xml3x2_c2_v1 (level 38; restores hook first, then AVC level and cave)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -633,6 +721,9 @@ def main():
         if LCD_32 not in steps:
             raise SystemExit("--dsq-menu needs the rear-screen step lcdfill_c2_v2 (do not combine it with --no-lcd32). Nothing was sent.")
         steps = steps + [DSQ_MENU]                                       # after the screen (and the cycle): it drives the lines step 5 sets up
+    if args.xml3x2:
+        steps = steps + [XML3X2]
+        st = dict(st, notes=st["notes"] + XML3X2_NOTES)
     if args.ntsc and args.pal:
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
