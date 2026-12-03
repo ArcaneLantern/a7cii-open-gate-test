@@ -1,0 +1,14 @@
+@echo off
+set "VERSION=1.0"
+title A7C II put back dead/hot-pixel fix - kit %VERSION%
+rem Sony A7C II (firmware 2.01): put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12).
+rem Restores the single commit word at 0x8dfc24 FIRST, then zeroes the cave at 0xc2ff40.
+cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+  echo Python environment missing: run setup.cmd first.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" -I -B "tools\camera_tests\CT6_memory_read_check\open_gate_apply_c2.py" --ddx-fix-only --putback %*
+echo.
+pause

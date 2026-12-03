@@ -1,0 +1,266 @@
+{
+ "design": "ddxbase_cave_c2_v1",
+ "build": "a7c2_201",
+ "title": "Open-gate dead/hot-pixel fix step 1 (Thumb-2 cave in dead-zero .text tail, unreachable until commit) (A7C II 2.01)",
+ "kind": "ram_words",
+ "status": "offline-emulated only; not yet run on physical A7C II hardware (same mechanism hardware-proven on ZV-E1 2.02)",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+ "sites": [
+  {
+   "ram_address": "0xc2ff40",
+   "old": "00000000",
+   "new": "2b46d6f8",
+   "note": "cave word 0"
+  },
+  {
+   "ram_address": "0xc2ff44",
+   "old": "00000000",
+   "new": "00c02cf4",
+   "note": "cave word 1"
+  },
+  {
+   "ram_address": "0xc2ff48",
+   "old": "00000000",
+   "new": "005cbcf5",
+   "note": "cave word 2"
+  },
+  {
+   "ram_address": "0xc2ff4c",
+   "old": "00000000",
+   "new": "0c6f02d0",
+   "note": "cave word 3"
+  },
+  {
+   "ram_address": "0xc2ff50",
+   "old": "00000000",
+   "new": "bcf5086f",
+   "note": "cave word 4"
+  },
+  {
+   "ram_address": "0xc2ff54",
+   "old": "00000000",
+   "new": "3ed1d2f8",
+   "note": "cave word 5"
+  },
+  {
+   "ram_address": "0xc2ff58",
+   "old": "00000000",
+   "new": "00c04ff6",
+   "note": "cave word 6"
+  },
+  {
+   "ram_address": "0xc2ff5c",
+   "old": "00000000",
+   "new": "ff7ef445",
+   "note": "cave word 7"
+  },
+  {
+   "ram_address": "0xc2ff60",
+   "old": "00000000",
+   "new": "38d092f8",
+   "note": "cave word 8"
+  },
+  {
+   "ram_address": "0xc2ff64",
+   "old": "00000000",
+   "new": "14c01cf0",
+   "note": "cave word 9"
+  },
+  {
+   "ram_address": "0xc2ff68",
+   "old": "00000000",
+   "new": "020f33d1",
+   "note": "cave word 10"
+  },
+  {
+   "ram_address": "0xc2ff6c",
+   "old": "00000000",
+   "new": "b3f800c0",
+   "note": "cave word 11"
+  },
+  {
+   "ram_address": "0xc2ff70",
+   "old": "00000000",
+   "new": "40f6767e",
+   "note": "cave word 12"
+  },
+  {
+   "ram_address": "0xc2ff74",
+   "old": "00000000",
+   "new": "f4452dd9",
+   "note": "cave word 13"
+  },
+  {
+   "ram_address": "0xc2ff78",
+   "old": "00000000",
+   "new": "b2f81ce0",
+   "note": "cave word 14"
+  },
+  {
+   "ram_address": "0xc2ff7c",
+   "old": "00000000",
+   "new": "f44529d0",
+   "note": "cave word 15"
+  },
+  {
+   "ram_address": "0xc2ff80",
+   "old": "00000000",
+   "new": "0fb48ab0",
+   "note": "cave word 16"
+  },
+  {
+   "ram_address": "0xc2ff84",
+   "old": "00000000",
+   "new": "00200021",
+   "note": "cave word 17"
+  },
+  {
+   "ram_address": "0xc2ff88",
+   "old": "00000000",
+   "new": "cde90001",
+   "note": "cave word 18"
+  },
+  {
+   "ram_address": "0xc2ff8c",
+   "old": "00000000",
+   "new": "cde90201",
+   "note": "cave word 19"
+  },
+  {
+   "ram_address": "0xc2ff90",
+   "old": "00000000",
+   "new": "cde90401",
+   "note": "cave word 20"
+  },
+  {
+   "ram_address": "0xc2ff94",
+   "old": "00000000",
+   "new": "cde90601",
+   "note": "cave word 21"
+  },
+  {
+   "ram_address": "0xc2ff98",
+   "old": "00000000",
+   "new": "4ff40040",
+   "note": "cave word 22"
+  },
+  {
+   "ram_address": "0xc2ff9c",
+   "old": "00000000",
+   "new": "08903079",
+   "note": "cave word 23"
+  },
+  {
+   "ram_address": "0xc2ffa0",
+   "old": "00000000",
+   "new": "00f06000",
+   "note": "cave word 24"
+  },
+  {
+   "ram_address": "0xc2ffa4",
+   "old": "00000000",
+   "new": "40f01000",
+   "note": "cave word 25"
+  },
+  {
+   "ram_address": "0xc2ffa8",
+   "old": "00000000",
+   "new": "8df82400",
+   "note": "cave word 26"
+  },
+  {
+   "ram_address": "0xc2ffac",
+   "old": "00000000",
+   "new": "684608a9",
+   "note": "cave word 27"
+  },
+  {
+   "ram_address": "0xc2ffb0",
+   "old": "00000000",
+   "new": "4a46aff4",
+   "note": "cave word 28"
+  },
+  {
+   "ram_address": "0xc2ffb4",
+   "old": "00000000",
+   "new": "eafe9df8",
+   "note": "cave word 29"
+  },
+  {
+   "ram_address": "0xc2ffb8",
+   "old": "00000000",
+   "new": "14c00df1",
+   "note": "cave word 30"
+  },
+  {
+   "ram_address": "0xc2ffbc",
+   "old": "00000000",
+   "new": "280e9ee8",
+   "note": "cave word 31"
+  },
+  {
+   "ram_address": "0xc2ffc0",
+   "old": "00000000",
+   "new": "0f001cf0",
+   "note": "cave word 32"
+  },
+  {
+   "ram_address": "0xc2ffc4",
+   "old": "00000000",
+   "new": "020f18bf",
+   "note": "cave word 33"
+  },
+  {
+   "ram_address": "0xc2ffc8",
+   "old": "00000000",
+   "new": "6a46aff4",
+   "note": "cave word 34"
+  },
+  {
+   "ram_address": "0xc2ffcc",
+   "old": "00000000",
+   "new": "a7f80eb0",
+   "note": "cave word 35"
+  },
+  {
+   "ram_address": "0xc2ffd0",
+   "old": "00000000",
+   "new": "aff42bbe",
+   "note": "cave word 36"
+  },
+  {
+   "ram_address": "0xc2ffd4",
+   "old": "00000000",
+   "new": "aff4a2f8",
+   "note": "cave word 37"
+  },
+  {
+   "ram_address": "0xc2ffd8",
+   "old": "00000000",
+   "new": "aff427be",
+   "note": "cave word 38"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xc2ff30",
+   "bytes": "00000000000000000000000000000000",
+   "note": "16-byte dead-zero guard bracketing cave"
+  },
+  {
+   "ram_address": "0xc2ffdc",
+   "bytes": "00000000000000000000000000000000",
+   "note": "16-byte dead-zero guard bracketing cave"
+  }
+ ],
+ "summary": {
+  "sites": 39,
+  "bytes": 156,
+  "cave_address": "0xc2ff40",
+  "goes_with": [
+   "ddxbase_commit_c2_v1"
+  ],
+  "order": "Apply step 1 (cave) before step 2 (commit); put back step 2 (commit) before step 1 (cave)."
+ }
+}
