@@ -1,0 +1,128 @@
+{
+ "design": "cardspeed_c2_v1",
+ "build": "a7cii_201",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "title": "Card-speed check of movie recording removed: RateCheck::GetMediaTransferRateInh (libmpr.so) never sets a 'card too slow' bit (Class 10, V30, V60, V90, CFexpress VPG200/VPG400); a setting missing from Sony's tables is still refused (0x400). Port of the hardware-proven ZV-E1 (#32) / FX30 card-speed step; offline-emulated only, NOT yet run on physical A7C II 2.01 hardware.",
+ "generated_by": "build_cardspeed_c2.py",
+ "artifact_sha256": {
+  "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9"
+ },
+ "function": {
+  "va": "0x1056d0",
+  "size": 604,
+  "file_off": "0x1056d0"
+ },
+ "compare_helper": "0x1056b0",
+ "sites": [
+  {
+   "va": "0x105810",
+   "file_off": "0x105810",
+   "len": 4,
+   "stock": "600200b9",
+   "new": "1f2003d5",
+   "label": "str w0, [x19] after mov w0, #0x800 / 0x1000 -> nop"
+  },
+  {
+   "va": "0x1058b0",
+   "file_off": "0x1058b0",
+   "len": 4,
+   "stock": "600200b9",
+   "new": "1f2003d5",
+   "label": "str w0, [x19] after mov w0, #0x2000 / 0x4000 / 0x8000 -> nop"
+  }
+ ],
+ "guard": {
+  "va": "0x1056b0",
+  "file_off": "0x1056b0",
+  "len": 636,
+  "stock": "5f1c0072800000541f00016be0279f1ac0035fd61f00016be0879f1ac0035fd6ff030ad1001c005304040151fd7bbca9841c00539f640071fd030091f35301a9f55b02a9f71b00f97f0000b989010054008080525f00003974008052600000b9f55b42a9e003142af35341a9f71b40f9fd7bc4a8ff030a91c0035fd6f50301aaa1030991f30303aaf60302aac5e0fd97f403002ac000003400808052df02003974018052600200b9eeffff17a03e40b9a3030191023b80d2e10315aa1f040071e00303aaa10300540ed7fd97f9d9fd97f503002a40008052b7a3089101028052a0b3083980628452b53702b9b5060051a053047920008052bfb70839a0570479a09b42b9bfbb0839a03302b9e00317aabfbf083910fdff97bf160071680a0054400e00d000b03c9100487538610000102088208b00001fd6f2d6fd9715e1fd97e4ffff17a19b42b902008052000a8052acffff971f1c00726100005400008152600200b920008052c00200392000805201038052bfb70839a0b3083980628452bfbb0839a0530479e0018052bfbf0839a0570479c0024039b43302b9a03702b9600240b9bf3f02b9a03b02b9e00317aae9fcff97abffff17a19b42b922008052000f80528fffff971f1c0072c1fcff5400008252e3ffff17a19b42b9220080520032805287ffff97a13b45793f100071e1179f1a1f00016a6100005400008452600200b9df020039d9ffff17a19b42b922008052004b80527affff97a13b45793f100071e1179f1a1f00016ac1feff5400008852f3ffff17a19b42b922008052c0a880526fffff971f1c0072c1fdff5400009052ebffff172200805280518152a19b42b9f8ffff1700808052df02003974008052600200b9bdffff17",
+  "about": "the compare helper and the whole check, as in the file; the sites inside it are compared separately"
+ },
+ "elf_header": {
+  "stock": "7f454c460201010300000000000000000300b700010000004035080000000000400000000000000040d135000000000000000000400038000500400019001800"
+ },
+ "verify": {
+  "ok": true,
+  "method": "the file's own code run in Unicorn from all six compare chains at rates around every threshold plus missing-from-tables 0x400 path, stock and patched",
+  "cases": 30,
+  "rows": [
+   [
+    "class10 (0x50)",
+    79,
+    "0x800",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    80,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    81,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    1,
+    "0x800",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    65535,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    119,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    120,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    121,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    1,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    65535,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V60 (0x190)",
+    399,
+    "0x2000",
+    "0x0"
+   ],
+   [
+    "V60 (0x190)",
+    400,
+    "0x2000",
+    "0x0"
+   ]
+  ],
+  "on_camera": "NOT YET RUN ON PHYSICAL HARDWARE (offline-emulated only; same mechanism hardware-proven on ZV-E1 2.02 #32 and FX30)"
+ },
+ "while_applied": [
+  "a card of any speed is accepted for every setting in Sony's tables: the camera no longer says the card is too slow (the movie may then stop when the card cannot keep up)",
+  "a setting missing from Sony's tables is still refused (0x400)"
+ ]
+}
