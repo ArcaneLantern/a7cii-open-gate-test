@@ -131,6 +131,18 @@ PINS.update({
     (19, "ogfilesih57p1_c2_v1"): "1094a819de207c25d21bc9339b6cf270f1ddb6d5b6f54c81ddf28bcce45d42aa",
     (20, "ogfilesih57p1_c2_v1"): "933125295c202d57533f4d96ec1594d307c3075b6f86d9f773ae3438700f60e4",
 })
+# ddxbase_a7cii_v1 (Issue #12, contrib/a7cii/ddxbase): open-gate dead/hot-pixel fix in cpapp-b.bin RAM.
+# Atomic 2-step build: step 1 writes 39 Thumb-2 cave words into dead-zero .text tail 0xc2ff40..0xc2ffdc (ddxbase_cave_c2_v1);
+# step 2 writes 1 single 4-byte-aligned commit word at 0x8dfc24 -> b.w 0xc2ff40 (ddxbase_commit_c2_v1) so open-gate
+# 0x08c0/0x28c0/0x0880/0x2880 (rect_h > 3958) redirects its DDX lookup to Sony's full-sensor 0x8000 BASE list.
+# Putback restores commit (level 17) FIRST, then zeroes cave (level 17).
+# OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass); NOT YET RUN ON PHYSICAL A7C II HARDWARE (mechanism hardware-proven on ZV-E1 2.02).
+PINS.update({
+    (16, "ddxbase_cave_c2_v1"): "5dd71d44a674da2b5ac348ee50ac3841ddb23fc00803e8eb0e2b54879e241cc7",
+    (17, "ddxbase_cave_c2_v1"): "40fc4bcb1f9b7ab0166b7078af7dc1c96f7b02326e097f949243b4c70d878ded",
+    (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
+    (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
+})
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run

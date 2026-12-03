@@ -182,6 +182,17 @@ SI_57 = step(19, "ogfilesi57_c2_v1", "XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, 
 SIH_2560 = step(19, "ogfilesih2560p1_c2_v1", "XAVC S-I 4K recorded as HEVC with I pictures only at 3840x2560 (XAVC HS's I/P channel with a GOP of one picture, Sony's 300 Mbps figures)")
 SIH_57 = step(19, "ogfilesih57p1_c2_v1", "XAVC S-I 4K recorded as HEVC with I pictures only at 5760x3840 (XAVC HS's I/P channel with a GOP of one picture, Sony's 300 Mbps figures)")
 HEVC25 = step(19, "hevc25_c2_v1", "two instructions of the camera application's code: XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC (record path and status path)")
+# Open-gate dead/hot-pixel fix (Issue #12, contrib/a7cii/ddxbase): atomic 2-step RAM-only redirect in cpapp-b.bin.
+# Step 1 writes 39 Thumb-2 cave words into dead-zero .text tail 0xc2ff40..0xc2ffdc; step 2 commits 1 single 4-byte word at 0x8dfc24.
+# putback_steps() reverses the order automatically: restores 0x8dfc24 (level 17) FIRST, then zeroes the cave (level 17).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (mechanism hardware-proven on ZV-E1 2.02, ArcaneLantern/zve1-open-gate-test#34).
+DDX_CAVE = step(16, "ddxbase_cave_c2_v1", "open-gate dead/hot-pixel fix step 1 (cave: 39 Thumb-2 words at 0xc2ff40..0xc2ffdc, unreachable until commit)")
+DDX_COMMIT = step(16, "ddxbase_commit_c2_v1", "open-gate dead/hot-pixel fix step 2 (1 atomic commit word at 0x8dfc24 -> BASE 0x8000 DDX lookup)")
+DDX_NOTES = [
+    "Open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12): redirects open-gate 0x08c0/0x28c0 (NTSC) and 0x0880/0x2880 (PAL)",
+    "defect-pixel lookups (rect_h > 3958) to Sony's full-sensor 0x8000 BASE defect list; stock 16:9, S35, and still modes pass through untouched.",
+    "OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).",
+]
 STATES["size-6912x2880"] = {
     "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
     "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
@@ -438,9 +449,81 @@ def collect_main(argv):
     c2_collect.main()
 
 
+def ddx_fix_standalone(argv):
+    """Standalone apply (--ddx-fix-only) or putback (--ddx-fix-only --putback) of ddxbase_a7cii_v1 (Issue #12).
+    Ignores unrelated open-gate choices from the desktop window; respects --putback, --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([DDX_CAVE, DDX_COMMIT]) if putback else [DDX_CAVE, DDX_COMMIT]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1) on the Sony A7C II" if putback
+             else "Open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM, in 2 atomic steps (%s)." % (
+        "one USB session per step, with a replug in between" if replug else "both in ONE USB session"))
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in DDX_NOTES:
+        say("  - " + line)
+    if putback:
+        say("  - Putback order: restores the single commit word at 0x8dfc24 FIRST, then zeroes the 39 cave words.")
+    else:
+        say("  - Works standalone or on top of an already-applied open-gate state (both NTSC 24p and PAL 25p).")
+        say("  - Apply order: writes the 39 dead-code cave words FIRST (unreachable), then the single commit word at 0x8dfc24.")
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: open-gate dead/hot-pixel fix PUT BACK." if putback else "DONE: open-gate dead/hot-pixel fix APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    if "--ddx-fix-only" in sys.argv[1:]:
+        return ddx_fix_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -465,6 +548,10 @@ def main():
                                                             "movie and stills) with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V and a "
                                                             "custom key (dsqmenu_c2_v1); needs the rear-screen step (not with --no-lcd32). With "
                                                             "--putback: the menu's put back first (choose 3:2 in it before)")
+    ap.add_argument("--ddx-fix", action="store_true", help="open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12): two atomic RAM-only steps "
+                                                           "(cave at 0xc2ff40, then single commit word at 0x8dfc24) redirecting open-gate DDX lookup to "
+                                                           "Sony's full-sensor 0x8000 BASE list. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
+    ap.add_argument("--ddx-fix-only", action="store_true", help="apply (or with --putback, put back) only the open-gate dead/hot-pixel fix (2 atomic steps)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -537,6 +624,9 @@ def main():
                 if args.si_hevc else
                 ["XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit) is set up as well as XAVC HS 4K and XAVC S 4K. Set File Format XAVC S-I 4K (24p 240M / 25p 250M). A V90 card.",
                  "The A7 IV's 5.7K step ran (F1014); NOT YET RUN ON AN A7C II."]))
+    if args.ddx_fix:
+        steps = steps + [DDX_CAVE, DDX_COMMIT]
+        st = dict(st, notes=st["notes"] + DDX_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
