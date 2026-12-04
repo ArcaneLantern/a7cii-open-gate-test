@@ -218,8 +218,9 @@ def connect(session):
 
 def take_over_from_macos(session, inner):
     """macOS keeps its own mass-storage driver on the camera. libusb can talk to it only once that driver lets go,
-    which macOS allows only as root. The card is unmounted first; then PMCA-RE's UsbBackend.reset() detaches the
-    driver from interface 0. Nothing is sent to the camera here."""
+    which macOS allows only as root (and, on macOS 27.2, only when started from Terminal). The card is unmounted
+    first; then PMCA-RE's UsbBackend.reset() detaches the driver from interface 0, and we verify that interface 0 no
+    longer has a kernel driver attached. Nothing is sent to the camera here."""
     import os
     import usb.core
     if os.geteuid() != 0:
@@ -229,7 +230,31 @@ def take_over_from_macos(session, inner):
     try:
         inner.reset()
     except usb.core.USBError as exc:
-        raise c.StopTest("macOS did not let go of the camera's mass-storage driver (%s)" % exc)
+        session.log("macos_detach_failed", interface=0, error="%s: %s" % (type(exc).__name__, exc))
+        raise c.StopTest("macOS did not let go of the camera's mass-storage driver (%s). "
+                         "Run the kit from Terminal (for example, the launchers in the macos folder). "
+                         "Nothing was sent" % exc)
+    dev = getattr(getattr(inner, "backend", None), "dev", None)
+    is_active = getattr(dev, "is_kernel_driver_active", None)
+    if callable(is_active):
+        try:
+            still_active = bool(is_active(0))
+        except NotImplementedError:
+            session.log("note", text="macOS detach verification skipped: backend does not implement is_kernel_driver_active")
+            still_active = False
+        except usb.core.USBError as exc:
+            session.log("macos_detach_check_failed", interface=0, error="%s: %s" % (type(exc).__name__, exc))
+            raise c.StopTest("macOS did not let go of the camera's mass-storage driver "
+                             "(checking interface 0 failed: %s). "
+                             "Run the kit from Terminal (for example, the launchers in the macos folder). "
+                             "Nothing was sent" % exc)
+        if still_active:
+            session.log("macos_detach_still_active", interface=0)
+            raise c.StopTest("macOS did not let go of the camera's mass-storage driver "
+                             "(interface 0 is still held by macOS). Even with admin rights, macOS can refuse to "
+                             "release USB mass-storage devices when started from a GUI app or launchd instead of "
+                             "Terminal. Run the kit from Terminal (for example, the launchers in the macos folder). "
+                             "Nothing was sent")
     session.log("note", text="macOS mass-storage driver detached through PMCA-RE UsbBackend.reset")
     session.say("macOS let go of the camera")
 
