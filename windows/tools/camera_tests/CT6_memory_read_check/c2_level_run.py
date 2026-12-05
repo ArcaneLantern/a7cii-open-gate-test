@@ -156,6 +156,14 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# battpct_c2_v1 (contrib/a7cii/battpct): third-party battery percentage display & non-InfoLITHIUM caution suppression
+# in appFw.so RAM (20 sites + 12 guards via PB_H, levels 36/37/38).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 battpct_zv_v1).
+PINS.update({
+    (36, "battpct_c2_v1"): "c1e0603a5f2ef7f973c4bfd437a8203213a542713a3dea61ca79a3fdcd23c1f4",
+    (37, "battpct_c2_v1"): "1c24f518d748dfca1df3f16bb757390b9c4d1b806b55390952e075304490e578",
+    (38, "battpct_c2_v1"): "95218080187c272c8596a18175d159b7b3c56f8b8f8c1d4bc9d078b1204ee65a",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
