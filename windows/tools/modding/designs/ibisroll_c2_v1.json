@@ -1,0 +1,84 @@
+{
+  "design": "ibisroll_c2_v1",
+  "build": "a7c2_201",
+  "title": "4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y) (A7C II 2.01)",
+  "kind": "ram_words",
+  "status": "offline-emulated only; not yet run on physical hardware",
+  "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+  "artifact_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "sites": [
+    {
+      "ram_address": "0xaba684",
+      "old": "00285ed0",
+      "new": "002800bf",
+      "note": "Roll IBIS filter gate (0x0aba684..0x0aba688): cmp r0,#0; beq #0xaba746 -> cmp r0,#0; nop (forces Roll reset block, Pitch/Yaw/X/Y untouched)"
+    },
+    {
+      "ram_address": "0xabb1ac",
+      "old": "ac121288",
+      "new": "ac120022",
+      "note": "Roll XY getter (0x0abb1ae): ldrh r2,[r2] (from 0x01ac33a8) -> movs r2,#0"
+    },
+    {
+      "ram_address": "0xabb1b8",
+      "old": "ac100088",
+      "new": "ac100020",
+      "note": "Roll XY getter (0x0abb1ba): ldrh r0,[r0] (from 0x01ac33aa) -> movs r0,#0"
+    },
+    {
+      "ram_address": "0xabb1c8",
+      "old": "b0f90000",
+      "new": "4ff00000",
+      "note": "Roll angle getter 1 (0x0abb1c8): ldrsh.w r0,[r0] (from 0x01ac33ac) -> mov.w r0,#0"
+    },
+    {
+      "ram_address": "0xabb1d4",
+      "old": "ac10b0f9",
+      "new": "ac104ff0",
+      "note": "Roll angle getter 2 (0x0abb1d6..0x0abb1da): ldrsh.w r0,[r0] (from 0x01ac33ac) -> mov.w r0,#0 (high halfword in aligned word)"
+    }
+  ],
+  "guards": [
+    {
+      "ram_address": "0xaba674",
+      "bytes": "03af2de9000f89b00d46044606f078fb",
+      "note": "Thumb-2 prologue + bl #0xac0d74 guard before Roll gate at 0x0aba684"
+    },
+    {
+      "ram_address": "0xaba688",
+      "bytes": "43f2a831002048f2e842c0f2ac11c0f2",
+      "note": "Thumb-2 Roll reset block start guard after Roll gate at 0x0aba684"
+    },
+    {
+      "ram_address": "0xabb19c",
+      "bytes": "2001c0f2b1110870704743f2a832c0f2",
+      "note": "Thumb-2 epilogue + movw/movt preamble before Roll XY getter at 0x0abb1ac"
+    },
+    {
+      "ram_address": "0xabb1b0",
+      "bytes": "028043f2aa30c0f2",
+      "note": "Thumb-2 strh r2,[r0] + movw r0,#0x33aa; movt between 0x0abb1ac and 0x0abb1b8"
+    },
+    {
+      "ram_address": "0xabb1bc",
+      "bytes": "0880704743f2ac30c0f2ac10",
+      "note": "Thumb-2 strh r0,[r1]; bx lr + angle-getter-1 movw/movt preamble before 0x0abb1c8"
+    },
+    {
+      "ram_address": "0xabb1cc",
+      "bytes": "704743f2ac30c0f2",
+      "note": "Thumb-2 bx lr + angle-getter-2 movw/movt preamble between 0x0abb1c8 and 0x0abb1d4"
+    },
+    {
+      "ram_address": "0xabb1d8",
+      "bytes": "000070474bf61e01c0f2b11108707047",
+      "note": "Thumb-2 zero tail + bx lr + setter epilogue guard after 0x0abb1d4"
+    }
+  ],
+  "summary": {
+    "sites": 5,
+    "guards": 7,
+    "bytes": 20,
+    "preserves": "Pitch, Yaw, X, and Y IBIS compensation untouched"
+  }
+}

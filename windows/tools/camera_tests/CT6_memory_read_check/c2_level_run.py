@@ -156,6 +156,13 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# ibisroll_c2_v1 (contrib/a7cii/ibisroll): 4-Axis Anamorphic IBIS Roll Lock in cpapp-b.bin RAM (5 Thumb-2 words, 7 guards).
+# Disables Roll IBIS compensation and zeroes reported Roll XY/angle while keeping Pitch, Yaw, X, and Y active.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 / FX3).
+PINS.update({
+    (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
+    (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

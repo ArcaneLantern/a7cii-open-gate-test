@@ -607,6 +607,78 @@ def big6_standalone(putback, argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+IBISROLL = step(16, "ibisroll_c2_v1", "disable Roll IBIS compensation and zero Roll XY/angle getters while keeping Pitch, Yaw, X, and Y active")
+IBISROLL_NOTES = [
+    "4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1, 5 words in cpapp-b.bin RAM): disables Roll IBIS compensation",
+    "for mechanical gimbal shooting while keeping Pitch, Yaw, X, and Y stabilization active.",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 / FX3).",
+]
+
+
+def ibisroll_standalone(argv):
+    """Standalone apply (--ibisroll-only) or putback (--ibisroll-only --putback) of ibisroll_c2_v1.
+    Ignores unrelated open-gate choices; respects --putback, --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([IBISROLL]) if putback else [IBISROLL]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1) on the Sony A7C II" if putback
+             else "4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM (1 atomic step: 5 Thumb-2 words in cpapp-b.bin).")
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in IBISROLL_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: 4-Axis Anamorphic IBIS Roll Lock PUT BACK." if putback else "DONE: 4-Axis Anamorphic IBIS Roll Lock APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
@@ -618,6 +690,8 @@ def main():
         return big6_standalone("--big6-putback" in sys.argv[1:], sys.argv[1:])
     if "--ddx-fix-only" in sys.argv[1:]:
         return ddx_fix_standalone(sys.argv[1:])
+    if "--ibisroll-only" in sys.argv[1:]:
+        return ibisroll_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -651,6 +725,9 @@ def main():
                                                            "(cave at 0xc2ff40, then single commit word at 0x8dfc24) redirecting open-gate DDX lookup to "
                                                            "Sony's full-sensor 0x8000 BASE list. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ddx-fix-only", action="store_true", help="apply (or with --putback, put back) only the open-gate dead/hot-pixel fix (2 atomic steps)")
+    ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
+                                                                  "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
+    ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -726,6 +803,9 @@ def main():
     if args.ddx_fix:
         steps = steps + [DDX_CAVE, DDX_COMMIT]
         st = dict(st, notes=st["notes"] + DDX_NOTES)
+    if args.ibis_roll_lock:
+        steps = steps + [IBISROLL]
+        st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
