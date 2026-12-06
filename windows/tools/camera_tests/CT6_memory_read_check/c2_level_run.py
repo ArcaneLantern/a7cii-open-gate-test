@@ -156,6 +156,14 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# cardspeed400_c2_v1 (contrib/a7cii/cardspeed400): tiered V30/V60 safe card-speed cap (<= 400 Mbps allowed on slower cards;
+# 500M-1200M remain blocked by RateCheck::GetMediaTransferRateInh in libmpr.so). Disjoint from cardspeed_c2_v1.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 cardspeed400).
+PINS.update({
+    (18, "cardspeed400_c2_v1"): "17b8714954423828ed05e64e09a0322b0c17e126393b7c9170b6543cc4c63dbc",
+    (19, "cardspeed400_c2_v1"): "631dfffc436426c3bde51f11b6eacca00006b70430d6bc012678f8ee615aed56",
+    (20, "cardspeed400_c2_v1"): "2fda7cfc302558e1d12d0df5a1e94494d9f8637abcb0eed109a43637a6e39a62",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
