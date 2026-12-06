@@ -116,6 +116,20 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "Card-speed check off (offline-emulated)",
+   "args": [
+    "--cardspeed-only"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL A7C II HARDWARE): turns off the movie card-speed check (cardspeed_c2_v1: 2 NOPs in libmpr.so RateCheck::GetMediaTransferRateInh). Port of the hardware-proven ZV-E1 (#32) / FX30 step. Independent of open-gate states. If a card cannot keep up, recording stops and the clip can be lost."
+  },
+  {
+   "name": "Put back the card-speed step",
+   "args": [
+    "--cardspeed-putback"
+   ],
+   "text": "Put the two libmpr.so card-speed instructions back to stock (cardspeed_c2_v1 level 20). A cold boot does the same."
   }
  ],
  "choices": [
