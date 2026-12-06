@@ -111,6 +111,27 @@
    "text": "Put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1): restores the single commit word at 0x8dfc24 first, then zeroes the cave at 0xc2ff40. A cold boot does the same."
   },
   {
+   "name": "Bright Monitoring Focus Magnifier check (read-only)",
+   "args": [
+    "--brightmag-check"
+   ],
+   "text": "READ-ONLY check (level 36) for brightmag_c2_v1: verifies appFw.so ELF header, 5 guards, and 1 .rodata site. Zero writes."
+  },
+  {
+   "name": "Focus Magnifier during Bright Monitoring only (untested on A7C II)",
+   "args": [
+    "--brightmag-only"
+   ],
+   "text": "RAM-only appFw.so step (brightmag_c2_v1, level 37): unlocks Focus Magnifier while Bright Monitoring is active (4 bytes in feature_manager table). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back Bright Monitoring Focus Magnifier unlock",
+   "args": [
+    "--brightmag-putback"
+   ],
+   "text": "Put back brightmag_c2_v1 (level 38): restores feature_manager Bright Monitoring exclusion word in appFw.so. A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -242,6 +263,14 @@
    "text": "Two atomic RAM-only steps (ddxbase_a7cii_v1, Issue #12): redirects open-gate defect-pixel lookup (NTSC 24p and PAL 25p) to Sony's full-sensor 0x8000 BASE list; stock 16:9, S35, and still modes pass through untouched. With a put back: restores the commit word first, then zeroes the cave. OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON AN A7C II (same mechanism hardware-proven on ZV-E1 2.02)."
   },
   {
+   "name": "Focus Magnifier during Bright Monitoring (untested on A7C II)",
+   "args": [
+    "--bright-mag"
+   ],
+   "default": false,
+   "text": "One RAM-only step in appFw.so (brightmag_c2_v1, level 37; putback level 38): unlocks Focus Magnifier while Bright Monitoring is active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -252,6 +281,7 @@
  ],
  "extra": [
   "--big6",
+  "--bright-mag",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
