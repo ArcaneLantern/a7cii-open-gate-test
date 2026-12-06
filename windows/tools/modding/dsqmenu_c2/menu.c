@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern> */
 /* dsqmenu_pp: the code block behind the De-Squeeze Display menu item on the A7C II menu branch (the FX2 1.01's appFw.so now; the A7C II
  * becomes a build entry of build/build_dsqmenu_pp.py later). Built by build/build_dsqmenu_pp.py, which writes pool.h for one build;
  * modding/FX2_PORT_DSQMENU.md.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Write c2_collect_reference.json: the files c2_collect.py reads from an A7C II, with their size and SHA-256 in Sony's published 2.01 update.
 
   work/venv/Scripts/python.exe -I -B gen_c2_collect_ref.py

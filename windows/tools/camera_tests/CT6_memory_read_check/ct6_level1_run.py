@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """CT6: send the level 1 read-check helper, remove it again, fetch its result. NOT A READ-ONLY TEST.
 
 This is the only camera script in the map that writes a file to the camera and makes the camera run code that
@@ -778,6 +780,10 @@ DESIGN_LIBS["dsqmenu_v6"] = {36: ("libJit_level36_dsqmenu_v6.so", "4417d10a680ad
 DESIGN_LIBS["dsqmenu_v7"] = {36: ("libJit_level36_dsqmenu_v7.so", "7963e1ac4afd7972bd2b4ef943241d43a95664bc56315fac4ff5b4c9da20bcc1"),
                              37: ("libJit_level37_dsqmenu_v7.so", "9039edd9c097095c0af505e417f7e3340f523f112f761e35d767a0c94d7f7367"),
                              38: ("libJit_level38_dsqmenu_v7.so", "225d4951555564bfd8a0394882bcdfb59ca02c2654ca7bbd3d98490f19b5f04a")}
+# The build id each level 36/37/38 library of a design prints after its first line (designs from 2026-12-05 on: the Big 6 step). A library
+# that ran and printed another id, or none, is not the one this kit pins: its result is reported as a problem. c2_level_run.install()
+# sets the A7C II kit's ids.
+DESIGN_BUILD = {}
 LEVEL = 1
 LIB = HERE / "helper" / LIBS[1][0]
 LIB_SHA256 = LIBS[1][1]
@@ -1397,6 +1403,7 @@ def check_result(data):
                         rb"(?: label (\d+) id (0x[0-9a-f]+))?)?", part, re.M)
         where = re.search(rb"^(\S+) mapped at (0x[0-9a-f]+)-(0x[0-9a-f]+) (\S+)$", part, re.M)
         verdict = re.search(rb"^== level 36 verdict: (READY|APPLIED|PARTLY APPLIED|NOT READY): ", part, re.M)
+        build = re.search(rb"^build ([0-9a-f]{32})$", part, re.M)
         tally = lambda kind: {w.lower(): sum(1 for e in ents if e[1] == kind and e[4] == w.encode()) for w in (("STOCK", "TARGET", "OTHER") if kind == b"site" else ("SAME", "DIFFERS"))}
         facts["level3638"] = {"verb": head.group(1).decode() if head else None, "design": head.group(2).decode() if head else None,
                               "library": head.group(3).decode() if head else None,
@@ -1421,7 +1428,12 @@ def check_result(data):
                               "not_stock": [b" ".join(e).decode() for e in ents if e[4] in (b"DIFFERS", b"TARGET", b"OTHER")]
                                            + [b" ".join(q).decode() for q in ptrs if not q[2].startswith(b"STOCK")]
                                            + ["label " + b" ".join(q).decode() for q in labels if q[2] != b"FILE"],
-                              "problems": [m.decode().strip() for m in re.findall(rb"^.*!! .*$", part, re.M)]}
+                              "problems": [m.decode().strip() for m in re.findall(rb"^.*!! .*$", part, re.M)],
+                              "build": build.group(1).decode() if build else None}
+        want_build = DESIGN_BUILD.get(facts["level3638"]["design"] or "")
+        if want_build and facts["level3638"]["build"] != want_build:
+            facts["level3638"]["problems"].append("the library reports build %s, not %s: it is not the library this kit pins"
+                                                  % (facts["level3638"]["build"] or "(none)", want_build))
     if LEVEL == 23:
         head = re.search(rb"^== level 23: the codec firmware sites of (\S+), read-only$", data, re.M)
         part = data[head.start():] if head else b""

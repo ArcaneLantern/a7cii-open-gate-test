@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 r"""Levels 36 (check), 37 (apply) and 38 (put back) built from the unchanged helper/readcheck.c for a menu design of the A7C II menu branch,
 run in Unicorn on a model of the FX2's im.elf (2026-11-29, dsqmenu_fx2_v1, modding/FX2_PORT_DSQMENU.md). Offline; no camera.
 

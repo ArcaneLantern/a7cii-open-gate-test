@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 r"""helper/check_built.py (unchanged) on a library of this folder's designs: it reads expected_pb_<design>.h next to its own file and the
 design under <map>/modding/designs, so it is run here with its module path pointed at this folder (nothing else differs). The label
 slots of this branch are in the data segment (the design's "label_slots"); check_built's own label check covers the first segment's, and

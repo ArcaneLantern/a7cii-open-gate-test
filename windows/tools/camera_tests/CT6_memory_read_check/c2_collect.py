@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Sony A7C II (ILCE-7CM2): READ-ONLY collection of what the kit needs to know about this camera's software. (A7C II port, 2026-11-29)
 
   python -I -B c2_collect.py --go [--small] [--keep-all]

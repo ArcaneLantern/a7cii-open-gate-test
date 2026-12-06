@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern> */
 /*
  * readcheck: look-only helper for the read check of modding/USB_READ_CHECK_DESIGN.md (A7 IV 6.02).
  *
@@ -789,6 +790,13 @@ static void level5(void)
         const struct cp_site *s = site_at(i);
         say_site("site", s);
         if (site_read(s)) { puts_("!! read failed; nothing is written\n"); goto out; }
+#ifdef SITE_GUARDS                         /* the A9 III kit 0.4 (helper_a9m3/gen_a9m3_write.py): a site whose stock and new bytes are the same array
+                                              is a guard, another sensor step's site that this step does not write: it must hold its stock bytes */
+        if (s->stock == s->changed) {
+            if (site_holds(s, s->stock)) { puts_("guard: stock, as it must be\n"); continue; }
+            puts_("!! guard: holds another sensor step's bytes; nothing is written\n"); goto out;
+        }
+#endif
         if (site_holds(s, FROM(s))) { puts_("as expected\n"); todo++; }
         else if (site_holds(s, TO(s))) puts_("already holds the target bytes\n");
         else { puts_("!! holds neither the stock nor the new bytes; nothing is written\n"); goto out; }
@@ -1654,7 +1662,11 @@ __attribute__((noinline)) static int word_write(const struct ram_word *s, const 
     u64 base = s->address & ~63UL;
     if (!cp_read(base, 64)) return 1;                               /* the other 60 bytes of the line go back as they are now */
     u8 *at = l16_buf + (s->address - base);
+#ifdef WORDS_MASK
+    for (u32 i = 0; i < 4; i++) if (s->mask[i]) at[i] = bytes[i];
+#else
     for (u32 i = 0; i < 4; i++) at[i] = bytes[i];
+#endif
     return sen_dma_transfer(1, l16_phys, base, 64) != 0;
 }
 /* What a site holds: 0 its FROM bytes, 1 its TO bytes, 2 something else, 3 the read failed. */
@@ -1663,7 +1675,11 @@ static int word_state(const struct ram_word *s)
     const u8 *p = cp_read(s->address, 4);
     if (!p) return 3;
     int from = 1, to = 1;
+#ifdef WORDS_MASK
+    for (u32 i = 0; i < 4; i++) if (s->mask[i]) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
+#else
     for (u32 i = 0; i < 4; i++) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
+#endif
     return to ? 1 : from ? 0 : 2;
 }
 static void say_word(const char *what, const struct ram_word *s) { put32(what, s->address); puts_(": "); }
@@ -3720,6 +3736,9 @@ static void pb_level(void)
 {
     u64 f; char perms[8];
     puts_("== level " RC_STR(LEVEL) ": " PB_VERB " the sites of " PB_DESIGN " in " PB_LIB "\n");
+#ifdef PB_BUILD                              /* the design's build id (2026-12-05, big6_v1 on): the runner checks it is the design's */
+    puts_("build " PB_BUILD "\n");
+#endif
     if (!pb_maps(1, 0, 0, &pb_lo, &pb_hi, &f, perms)) { puts_("!! " PB_LIB " is not in this process's list of mappings; nothing is written\n"); return; }
     puts_(PB_LIB " mapped at "); pb_x(pb_lo); puts_("-"); pb_x(pb_hi); puts_(" "); puts_(perms); puts_("\n");
     pb_pm = sys_open(TEST_ROOT "/proc/self/mem", LEVEL == 36 ? F_RDONLY : 2, 0);

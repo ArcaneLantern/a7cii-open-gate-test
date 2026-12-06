@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Write the headers the A7 IV helper (helper/readcheck.c) needs to carry the A7C II 2.01 designs (A7C II port, 2026-11-24).
 
   work/venv/Scripts/python.exe -I -B gen_c2_write.py

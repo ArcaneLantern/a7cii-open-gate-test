@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Build the A7C II 2.01 write libraries from the A7 IV helper's source (helper/readcheck.c), with this build's tables and constants
 # (A7C II port, 2026-11-24). Run gen_c2_write.py first.
 # usage: build_c2_write.sh        (writes libJit_c2_level<L>_<design>.so into this folder and prints SHA-256, size, level, design)

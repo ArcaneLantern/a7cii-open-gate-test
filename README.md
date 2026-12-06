@@ -7,6 +7,7 @@ Writes **temporary settings** into the camera's memory **only**; a cold boot (ba
 >
 > - a contributor's camera recorded the 4K and 5.7K open gate through the Linux launchers (field runs 7 and 12, 2026-11-25);
 > - a user reports that the De-Squeeze Display menu (`--dsq-menu`, kit 0.8) works (2026-11-29);
+> - the Big 6 Home Screen (`--big6`, kit 1.1) has **not** run on an A7C II yet (it works on an A7 IV);
 > - on a camera that shows Ver. 2.01 but runs another software build, step 4 refused and nothing was written (see the end of this page).
 >
 > Every step is the A7 IV's working step, rebuilt for the A7C II's firmware: the same tables found at the A7C II's addresses and
@@ -75,6 +76,23 @@ and was checked offline before that: Sony's menu code runs with the step's chang
 emulated, and the write library runs against a model of the camera. If the menu step stops, the steps before it stay applied and
 record as usual. Reports of what each choice shows (movie and stills, the V choices, a custom key) are still welcome.
 
+### Big 6 Home Screen (optional, kit 1.1, not run on an A7C II yet)
+
+The A7 IV kit's Big 6 step, ported to the A7C II (`big6_c2_v1`). It adds Sony's **HOME** function to the movie custom keys: then
+**MENU > Setup > Custom Key (movie)**, set a key other than C2 (C2 is the preview cycle's key with `--cycle`) to **HOME**. In movie
+that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris and the picture look); the same key, or the
+dial on stills, leaves it. It is three bytes of the custom-key table in main-processor memory, independent of every other step.
+
+- `--big6`: one more step at the very end of an apply (after `--dsq-menu`); with `--putback` it is put back first.
+- `--big6-only` / `--big6-putback` (`big6_apply` / `big6_putback` launchers): apply or put back this step alone, on its own or on top
+  of an open-gate state. Set the key back to another function before a put back.
+- In the window and the app: the *Big 6 Home Screen* box and the *Big 6 Home Screen only* / *Put back Big 6* buttons.
+
+**Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet.** The same three bytes work on an A7 IV
+(confirmed in full). The A7C II's Home opener is a recompile with the same constants, so the press path is inferred; the frame-rate
+tile may show no guide text (two guide texts are missing in this firmware). If the camera restarts on the press, the patch is gone
+(RAM only); set the key back. Please report what each tile shows and whether the key opens and closes it.
+
 ### One USB connection for the whole apply (since 2026-11-29)
 
 An apply now sends every step in **one USB connection**: no unplugging and replugging between steps. The steps are the same pinned
@@ -89,7 +107,8 @@ read", cold boot it and apply again with `--replug`, and please send the `camera
 
 `windows/open_gate_window.cmd` (Windows), `macos/open_gate_window.command` (macOS) and `linux/open_gate_window.sh` (Linux) open a
 window with a button for each of the four launchers and Read camera info, the NTSC / PAL choice, the "De-Squeeze Display menu",
-"C2 key preview cycle" and "Replug between steps" boxes, the extra options, and
+"C2 key preview cycle", "Big 6 Home Screen" and "Replug between steps" boxes, the extra options, an About box (kit version, build id,
+licence and credit), and
 Self-test / Dry run buttons (these send nothing). It runs the same apply script with the same arguments as the launchers, shows the
 command line and the output, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
 password once, for the same reason the launchers do. Run the setup script first; it needs Python with Tk (python.org's installer has
@@ -118,6 +137,9 @@ Privacy & Security > Open Anyway.
 
 ## Linux
 
+The Linux launchers are **gsaintmartin's** work (the Linux port: `setup.sh`, `run.sh`, the launchers, the NixOS shell and flake,
+the usb-storage takeover), and their field runs gave the first A7C II open-gate recordings. Thank you.
+
 Once: install Python 3 (3.9 or later) and libusb with the distribution's package manager (Debian/Ubuntu: `python3`, `libusb-1.0-0`;
 Fedora: `python3`, `libusb1`), then run `linux/setup.sh`. On NixOS nothing is installed by hand: `setup.sh`, `run.sh` and the
 launchers put themselves inside the Nix shell of `linux/shell.nix` (Python 3 and libusb from nixpkgs, the library path set —
@@ -127,6 +149,10 @@ by `linux/flake.lock`) brings the same shell. Then run a launcher, e.g. `linux/o
 driver need admin rights. No driver is installed. The sessions are in `windows/camera_private`, as on Windows and macOS.
 
 ## Android
+
+**App 1.1 (2026-12-06):** the *Big 6 Home Screen* box adds `--big6` to Apply and Put back, and *Apply Big 6 only* / *Put back Big 6*
+run that step alone (NOT RUN ON AN A7C II yet). An *About* section shows the app's version, the kit's build id, the licence and the
+credit. Not run on a phone yet.
 
 **App 0.9 (2026-11-29): USB fix.** The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet. Also in 0.9 (2026-11-30, with kit 0.9): the screen's notes say what has run on A7C II cameras, and the De-Squeeze menu option that it works.
 
@@ -146,7 +172,8 @@ step goes in one connection; tick "Replug between steps" for the old way. Not ru
 Does each step say DONE; does it record; the clip's size and frame rate (MediaInfo); does the picture show the whole sensor height
 (compare with a photo of the same scene); the rear screen in movie mode; what C2 does; whether switching the camera off and on
 removes the settings; anything odd. With `--dsq-menu`: is the De-Squeeze Display item there (movie and stills), what each choice
-shows on the rear screen, and does a custom key set to it open the choices. Zip and send the newest folders in `windows/camera_private`.
+shows on the rear screen, and does a custom key set to it open the choices. With `--big6`: does a movie key set to HOME open the Big 6
+Home Screen, what each tile shows, and does the key close it. Zip and send the newest folders in `windows/camera_private`.
 
 ## If step 4 stops: "lm guard ... is not as in the file"
 
@@ -173,3 +200,21 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
+
+## Licence and credit
+
+Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
+
+Licensed under the GNU General Public License, version 3 only (GPL-3.0-only), with additional terms under section 7. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+If you use this work, or anything taken from it (code, designs, patch sites and values, helper libraries, findings), including a port to another camera:
+
+- keep the copyright line and the link above, and the LICENSE and NOTICE files;
+- credit **Arcane Lantern** with a link to https://github.com/ArcaneLantern, in your source, your README and where your program shows its legal notices;
+- mark your changes, and don't present this work, or a work based on it, as your own original work or claim copyright in it.
+
+Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
+
+The Linux port is **gsaintmartin**'s; the dead/hot-pixel fix and other fixes are **Maximapple**'s; the macOS launchers and
+USB takeover come from **leogenot**'s work on the A7 IV kit. Sony-PMCA-RE (MIT, ma1co) is vendored in `windows/tools/third_party`.
+See NOTICE for every contribution and third-party licence.

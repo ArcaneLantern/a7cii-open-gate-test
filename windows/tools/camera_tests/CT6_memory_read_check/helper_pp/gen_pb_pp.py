@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 r"""Write expected_pb_<design>.h for CT6 levels 36 (check), 37 (apply) and 38 (put back) of helper/readcheck.c (unchanged, built with -DPB_H)
 for a menu design of the A7C II menu branch (build/build_dsqmenu_pp.py; first: dsqmenu_fx2_v1, FX2 1.01). The A7 IV's generator
 (helper/gen_expected.py --pb) is that body's: its rows are 0x80 bytes in appFw's first segment. On this branch:

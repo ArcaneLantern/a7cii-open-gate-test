@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Apply an open-gate state to a Sony A7C II (ILCE-7CM2, firmware 2.01) for this power-on. (A7C II port of open_gate_apply.py, 2026-11-24)
 
 A FIELD TEST KIT. Every step is the A7 IV's proven step (open_gate_apply.py), rebuilt for the A7C II's firmware: the same tables
@@ -30,6 +32,12 @@ done. --replug gives the earlier way (one USB session per step, with an unplug a
   --cycle adds step 6 (an option since 2026-11-29: the owner reports the C2 cycle does not work on the A7C II, so by default C2 keeps
   its own function); --no-cycle leaves it out (the default; with --putback it skips putting step 6 back); --no-lcd32 leaves steps 5 and
   6 out. --putback puts step 6 back too, unless --no-cycle (a camera without it reports nothing to do for it).
+  --big6 (2026-12-06, kit 1.1): THE BIG 6 HOME SCREEN, the A7 IV kit's big6_v1 ported to the A7C II as big6_c2_v1, one more step at the
+              very end (level 37, after --dsq-menu if any): Sony's HOME function on the movie custom keys (three key-type bytes of the
+              custom-key table in main-processor memory). Then MENU > Setup > Custom Key (movie), a key other than C2 > HOME: in movie that
+              key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look). Independent of every other
+              step. --big6-only applies it alone (on its own or on top of an open-gate state), --big6-putback puts it back. Built and
+              emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet. The same three bytes work on an A7 IV.
   --dsq-menu (2026-11-29, kit 0.8): THE DE-SQUEEZE DISPLAY MENU, the A7 IV kit's (dsqmenu_v7) ported to the A7C II as dsqmenu_c2_v1, one
               more step at the end (level 37, after step 5 and the cycle if any): MENU > Display Option > De-Squeeze Display offers 3:2,
               2:1, 2.25:1, 2.39:1, 2.55:1 and, for an anamorphic lens turned 90 degrees, 1.33V / 1.5V / 1.6V / 1.7V, in movie AND on
@@ -46,9 +54,12 @@ NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of
 (mode 0x880); only step 2 differs.
 
     --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
+    --big6 / --big6-only / --big6-putback   the Big 6 Home Screen on a movie custom key (see above)
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
     --selftest   run each step's own self-test on a simulated camera. Nothing is sent.
                  Both also run the whole plan as ONE session on the simulated camera (not with --replug or --putback).
+
+Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>. GPL-3.0-only with additional terms (NOTICE).
 """
 import argparse
 import hashlib
@@ -99,6 +110,23 @@ CYCLE = step(19, "lcdcycle_c2_v1", "the C2 key steps the rear-screen preview 3:2
 # step 5 (lcdfill_c2_v2) sets up, so it goes last and needs step 5; with --cycle the cycle's words are the menu's own (asserted at build).
 DSQ_MENU = (step(37, "dsqmenu_c2_v1", "the De-Squeeze Display menu item: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V in movie "
                  "and on stills, and a custom key (dsqmenu_c2_v1)") if (37, "dsqmenu_c2_v1") in P.PINS else None)
+# 2026-12-06 (kit 1.1; the owner: "Port the Big 6 menu to the A7siii, A7rv, A7cii and A7cr repo's from the A7iv"): the A7 IV's big6_v1 (which
+# works on an A7 IV, confirmed in full) as big6_c2_v1 (build/build_big6_bodies.py; modding/BIG6_BODIES.md): Sony's HOME custom-key function on the
+# A7C II's movie custom keys, three key-type bytes of column 9 (0x3ea2b7c, 0x3ea2b7d, 0x3ea2b81). Level 37 applies it, 38 puts it back. Independent
+# of every other step; sent last. Built and emulated (30/30 on the A7C II's own appFw.so); NOT RUN ON AN A7C II. The A7C II's Home opener is a
+# recompile of the A7 IV's with the same constants: that the press reaches it is inferred.
+BIG6 = (step(37, "big6_c2_v1", "Sony's HOME function on the movie custom keys: a key set to HOME opens the Big 6 Home Screen (big6_c2_v1)")
+        if (37, "big6_c2_v1") in P.PINS else None)
+BIG6_PB = (step(38, "big6_c2_v1", "put back Sony's custom-key table: HOME leaves the movie custom-key lists (big6_c2_v1)")
+           if (38, "big6_c2_v1") in P.PINS else None)
+BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C2 to HOME (C2 is the preview cycle's key with --cycle).",
+              "In movie, that key opens Sony's Big 6 Home Screen: frame rate, shutter, ISO, white balance, iris and the picture look.",
+              "The same key, or the dial on stills, leaves it. Sony shows a caution where it is not allowed (stills, Direct Rec).",
+              "Three bytes of the camera's custom-key table in main-processor memory; independent of every other step.",
+              "Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet. The same three bytes work on an A7 IV",
+              "(confirmed in full). The A7C II's Home opener is a recompile with the same constants, so the press path is inferred; the",
+              "frame-rate tile may show no guide text (two guide texts are missing in this firmware). If the camera restarts on the press,",
+              "the patch is gone (RAM only); set the key back."]
 MENU_LINES = ["     MENU > Display Option > De-Squeeze Display (movie or stills; the item Sony hides on the A7C II): 3:2, 2:1, 2.25:1, 2.39:1,",
               "     2.55:1 (1.7x), and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees (bars left and right). One setting",
               "     for both: a choice sets the movie and the stills preview. To put it on a key: MENU > Setup > Custom Key (movie or stills),",
@@ -207,6 +235,13 @@ COLD_BOOT = "Cold boot the camera (power off, battery out for 10 seconds). That 
 
 def say(text=""):
     print(text, flush=True)
+
+
+def credit():
+    """The kit's notice (version, build id, copyright, licence, no warranty): the first lines every run prints."""
+    for line in P.CREDIT:
+        say(line)
+    say()
 
 
 def for_family(steps, family):
@@ -361,7 +396,8 @@ def one_session_apply(steps, shown, family, clear):
     say()
     say("All %d steps in ONE USB connection (no replug). Each library is the pinned one; the session stops at the first step that is" % len(steps))
     say("not done. Before it, the whole plan runs on the simulated camera, and each library passes its own refusals and self-test.")
-    res = osn.run_live(steps, libs, ad, shown, first_clear=clear, record={"which": "one_session", "family": family, "model": P.MODEL})
+    res = osn.run_live(steps, libs, ad, shown, first_clear=clear, record={"which": "one_session", "family": family, "model": P.MODEL,
+                                                                          "kit": "%s build %s" % (P.KIT_VERSION, P.KIT_BUILD)})
     rec = res.get("one_session") or {}
     for n, e in enumerate(rec.get("steps", []), 1):
         say("Step %d: %s." % (n, e.get("text")))
@@ -373,6 +409,9 @@ def one_session_apply(steps, shown, family, clear):
     done = rec.get("done", 0)
     if n and DSQ_MENU is not None and steps[n - 1] == DSQ_MENU and done == n - 1:
         menu_hint(DSQ_MENU, n, res.get("one_session_stop") or "")
+        raise SystemExit(1)
+    if n and n > 1 and BIG6 is not None and steps[n - 1] == BIG6 and done == n - 1:
+        menu_hint(BIG6, n, res.get("one_session_stop") or "")
         raise SystemExit(1)
     if done:
         say("Steps 1 to %d are in the camera's memory, the rest are not. Do not record like this." % done)
@@ -425,6 +464,12 @@ def menu_hint(st, n, why=""):
     """What to say when the menu step, its put back or the screen step's put back stops (--dsq-menu, 2026-11-29). st: the step that stopped;
     why: its stop text."""
     level, design = st[0], st[1]
+    if design == "big6_c2_v1" and level == 37:
+        say("Every step before it is in place and works without it: record as usual. Only the Big 6 step did not complete (its result is")
+        say("in the lines above). Please send the newest folders in camera_private.")
+        if "UNDO" in why.upper():
+            say("Its undo did NOT complete: do not set a key to HOME in this power-on. " + COLD_BOOT)
+        return
     if design == "dsqmenu_c2_v1" and level == 37:
         say("Steps 1 to %d (the open gate and the rear screen) are in place and work without the menu: record as usual. Only the" % (n - 1))
         say("De-Squeeze Display menu step did not complete (its result is in the lines above). Please send the newest folders in")
@@ -519,9 +564,58 @@ def ddx_fix_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def big6_standalone(putback, argv):
+    """Standalone apply (--big6-only) or put back (--big6-putback) of big6_c2_v1 (kit 1.1). Ignores unrelated open-gate choices from the
+    desktop window; respects --dry-run, --selftest and --remove-library. One step, so one USB session either way."""
+    global REMOVE_LIBRARY
+    if BIG6 is None or BIG6_PB is None:
+        raise SystemExit("This kit has no Big 6 step. Nothing was sent.")
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    steps = [BIG6_PB] if putback else [BIG6]
+    if "--dry-run" in argv or "--selftest" in argv:
+        return offline("--dry-run" if "--dry-run" in argv else "--selftest", steps, one=True)
+    say("Put back the Big 6 step (big6_c2_v1) on the Sony A7C II" if putback else "Big 6 Home Screen on a movie custom key (big6_c2_v1) for the Sony A7C II")
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's main-processor memory, in one step. Nothing is written to flash.")
+    say("A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in ([] if putback else BIG6_NOTES):
+        say("  - " + line)
+    if putback:
+        say("  - Before putting back, set the key back to another function: a key left on HOME does nothing afterwards.")
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    one_session_apply(steps, shown, "ALL", last_result_sha())
+    say()
+    say("=" * 78)
+    say("DONE: Big 6 step PUT BACK." if putback else "DONE: Big 6 step APPLIED (RAM only).")
+    say("=" * 78)
+    if not putback:
+        say("Now: MENU > Setup > Custom Key (movie), a key other than C2 > HOME. In movie that key opens the Big 6 Home Screen.")
+        say("Please report what it shows (each tile) and whether the key opens and closes it.")
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
+    if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
+        credit()
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
+        if "--big6-only" in sys.argv[1:] and "--big6-putback" in sys.argv[1:]:
+            raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+        return big6_standalone("--big6-putback" in sys.argv[1:], sys.argv[1:])
     if "--ddx-fix-only" in sys.argv[1:]:
         return ddx_fix_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -548,6 +642,11 @@ def main():
                                                             "movie and stills) with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V and a "
                                                             "custom key (dsqmenu_c2_v1); needs the rear-screen step (not with --no-lcd32). With "
                                                             "--putback: the menu's put back first (choose 3:2 in it before)")
+    ap.add_argument("--big6", action="store_true", help="one more step at the very end: Sony's HOME function on the movie custom keys (MENU > Setup > "
+                                                        "Custom Key, movie, a key other than C2 > HOME), which opens Sony's Big 6 Home Screen (big6_c2_v1; "
+                                                        "NOT RUN ON AN A7C II yet). With --putback: Big 6 is put back first")
+    ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (on its own or on top of an open-gate state)")
+    ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step")
     ap.add_argument("--ddx-fix", action="store_true", help="open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12): two atomic RAM-only steps "
                                                            "(cave at 0xc2ff40, then single commit word at 0x8dfc24) redirecting open-gate DDX lookup to "
                                                            "Sony's full-sensor 0x8000 BASE list. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
@@ -633,6 +732,11 @@ def main():
         if LCD_32 not in steps:
             raise SystemExit("--dsq-menu needs the rear-screen step lcdfill_c2_v2 (do not combine it with --no-lcd32). Nothing was sent.")
         steps = steps + [DSQ_MENU]                                       # after the screen (and the cycle): it drives the lines step 5 sets up
+    if args.big6:                                                         # 2026-12-06 (kit 1.1): Big 6, last: nothing depends on it
+        if BIG6 is None:
+            raise SystemExit("This kit has no Big 6 step. Nothing was sent.")
+        steps = steps + [BIG6]
+        st = dict(st, notes=st["notes"] + BIG6_NOTES[:3] + BIG6_NOTES[4:])
     if args.ntsc and args.pal:
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
@@ -672,6 +776,8 @@ def main():
         if DSQ_MENU in steps:
             say("     The last step adds the De-Squeeze Display menu item (a user reports it working). Nothing needs setting for it; if it")
             say("     stops, the steps before it stay applied and work without it.")
+        if BIG6 in steps:
+            say("     The Big 6 step (last) adds HOME to the movie custom keys; if it stops, the steps before it stay applied and work.")
         say("  4. Connect the USB cable. USB Connection Mode: Mass Storage.")
         say()
         say("While it is applied:")
@@ -715,7 +821,7 @@ def main():
         if not ok:
             say()
             say("STOPPED at step %d: %s." % (n, text))
-            if design == "dsqmenu_c2_v1" and level == 37:            # the menu step, last: the open gate before it stays and works
+            if design in ("dsqmenu_c2_v1", "big6_c2_v1") and level == 37:   # the menu / Big 6 step, last: the open gate before it stays and works
                 menu_hint((level, design), n, text)
                 raise SystemExit(1)
             say("The settings are NOT complete. Do not record like this.")
@@ -738,6 +844,8 @@ def main():
     if args.putback:
         if any(s[1] == "dsqmenu_c2_v1" for s in steps):
             say("The De-Squeeze menu is put back: the item is hidden again. A custom key set to it does nothing now.")
+        if any(s[1] == "big6_c2_v1" for s in steps):
+            say("The Big 6 step is put back: HOME has left the movie custom-key lists. A key set to it does nothing now.")
         return
     say("Now:")
     say("  1. Unplug the USB cable. Do not power the camera off.")
@@ -753,6 +861,10 @@ def main():
         if CYCLE in steps:
             say("     In movie C2 still steps 3:2 / 2:1 / 2.4:1 (the movie preview only). After 2.25:1, 2.55:1 or a V choice a C2 press")
             say("     does nothing until 3:2, 2:1 or 2.39:1 is chosen in the menu.")
+    if BIG6 in steps:
+        say("     Big 6 (built and emulated, NOT RUN ON AN A7C II yet):")
+        for line in BIG6_NOTES[:3]:
+            say("       " + line)
     say("  3. Record a few seconds in %s at %s, stop, and play the clip back. The file should be %s." % (formats, rate, size))
     say()
     say("Please report (a field test): does it record; the clip's size and frame rate (MediaInfo); does the picture")
@@ -760,6 +872,8 @@ def main():
     if DSQ_MENU in steps:
         say("  - The De-Squeeze menu: is the item there (movie and stills), what each choice shows on the rear screen, and does a custom")
         say("    key set to it open the choices.")
+    if BIG6 in steps:
+        say("  - Big 6: does a movie key set to HOME open the Big 6 Home Screen, what each tile shows, and does the key close it.")
     say("  - Power-off, a restart or a cold boot removes the settings; run this again to get them back.")
     say("  - If the camera misbehaves and will not respond: " + COLD_BOOT)
 

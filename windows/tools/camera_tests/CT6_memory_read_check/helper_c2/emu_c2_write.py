@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Run the built A7C II 2.01 write libraries (build_c2_write.sh) in Unicorn against a model camera. Offline; no camera. (A7C II port, 2026-11-24)
 
   work/venv/Scripts/python.exe -I -B emu_c2_write.py

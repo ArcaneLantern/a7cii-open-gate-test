@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Sony A7C II (ILCE-7CM2) firmware 2.01: run ONE pinned write library of the A7C II open-gate kit (A7C II port, 2026-11-24).
 
   python -I -B c2_level_run.py --go --level <L> --design <name> --firmware-shown 2.01 --library-sha256 <the pinned hash>
@@ -22,6 +24,10 @@ import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
 
 FIRMWARE, MODEL = "2.01", "ILCE-7CM2"
+KIT_VERSION = "1.1"                                     # shown by every launcher, the desktop window and the app (versionName)
+KIT_BUILD = "bd37771995275bc46bb0bc73f8932905"          # this kit's build id: printed in the banner and written into every session's manifest.json
+CREDIT = ["A7C II open gate test kit %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_VERSION, KIT_BUILD),
+          "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
 # (level, design) -> SHA-256 of libJit_c2_level<level>_<design>.so in helper_c2 (build_c2_write.sh prints them)
 PINS = {
     (13, "dmmwb4688_c2_v1"): "de6403f9c3fcb81bb751c74866433e154513bd89269066ad123acd37efb8b00e",
@@ -95,6 +101,13 @@ PINS = {
     (36, "dsqmenu_c2_v1"): "45efddcdf873528487fb5c83e0c6679c25a7787713cd0c1c597d4e8663416649",
     (37, "dsqmenu_c2_v1"): "b4ba9b212ae5092af055b3762d780b96ce2202cf22ec6d3240dda3b1a96fd5e3",
     (38, "dsqmenu_c2_v1"): "28b68dbbe5a0c438309fa27c0a42cdfa57ec4b036baf26e7a1cec79fdc32dc53",
+    # 2026-12-06 (kit 1.1; the owner: "Port the Big 6 menu to the A7siii, A7rv, A7cii and A7cr repo's from the A7iv"): the A7 IV's big6_v1 (which
+    # works on an A7 IV) as big6_c2_v1 from build/build_big6_bodies.py: Sony's HOME custom-key function on the A7C II's movie custom keys, three
+    # key-type bytes of column 9 at 0x3ea2b7c, 0x3ea2b7d, 0x3ea2b81. Levels 36 (check), 37 (apply), 38 (put back), built from helper/readcheck.c
+    # (-DPB_H), emulated 30/30 on the A7C II's own appFw.so. Not run on an A7C II. The libraries print the design's build id (DESIGN_BUILD).
+    (36, "big6_c2_v1"): "2bc9ffc20508e2f7576d9ce818688056af0a5a631e7f5a39fcaa4fcf3c8bd87d",
+    (37, "big6_c2_v1"): "fc88a81c5fbb14ce373391b29e5b02d83a0a68c6e902886fef10b45ce235d368",
+    (38, "big6_c2_v1"): "8c9c8427a0e02ac380a64d183248ba6805c25273c0f0af4a6020552431592828",
     # 2026-12-01 (build/build_hevc25.py; modding/OGHEVC25_PORT.md): the FX2 repo's HEVC at 25p on PAL: appFw.so's two VideoParamComb words (XAVC S 4K 4:2:2
     # 10-bit `mov w0,#2` -> `mov w0,#7`: record 0x3574950, status 0x356d820), one level 19 step after the state's encoder step; level 20 puts both back.
     (19, "hevc25_c2_v1"): "6d79c8037b41f118aedc6970513033dea4fe783a2b6bfde4af89ddbd960f79d6",
@@ -143,6 +156,8 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
+DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run
@@ -167,6 +182,8 @@ def install():
     R.DESIGN_LIBS = {}                               # only the A7C II's: an A7 IV design name is refused by --design
     for (level, design), sha in PINS.items():
         R.DESIGN_LIBS.setdefault(design, {})[level] = ("../helper_c2/" + library_file(level, design).name, sha)
+    R.DESIGN_BUILD = dict(DESIGN_BUILD)
+    c.KIT_INFO = {"name": "a7cii-open-gate-test", "version": KIT_VERSION, "build": KIT_BUILD}
     c.EXPECTED_FIRMWARE = FIRMWARE
     R.run_helper = lambda data: (R.canned_result(), "canned")
     R.KNOWN_LIBS = known_libs()

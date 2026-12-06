@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern> */
 /* lcdcycle_c2_v1: the step routine that the C2 hook in the A7C II 2.01 appFw.so calls (build/build_lcdcycle_c2.py). It is the A7 IV's
  * lcdcycle_v6 routine (build/lcdcycle_v6/step.c, works on that camera: F858, F969) in the form of the A7S III port
  * (build/lcdcycle_s3/step.c, whose hook, calls and transfers ran on that camera), with this camera's addresses. Freestanding, position

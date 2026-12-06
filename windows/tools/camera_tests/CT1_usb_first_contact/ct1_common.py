@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Shared pieces of camera test CT1 (first contact over USB-C, reads only).
 
 Holds the things every stage relies on:
@@ -143,6 +145,7 @@ class Session:
 
     def finish(self, status, error=None):
         manifest = {
+            "kit": KIT_INFO,
             "test": self.test,
             "stage": self.stage,
             "started_utc": self.started_utc,
@@ -191,6 +194,10 @@ def mask_device_rows(rows):
 
 def mask_serial(serial):
     return ("***" + serial[-2:]) if serial and len(serial) > 2 else "***"
+
+
+# The kit that made a session (version and build id; set by the kit's runner, e.g. c2_level_run.install()): every manifest.json records it.
+KIT_INFO = None
 
 
 OS_NAME = {"win32": "Windows", "darwin": "macOS", "linux": "Linux"}.get(sys.platform, sys.platform)

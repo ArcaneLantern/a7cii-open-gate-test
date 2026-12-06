@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Build CT6 levels 36 (check), 37 (apply) and 38 (put back) for a menu design of the A7C II menu branch from the UNCHANGED helper/readcheck.c
 # with -DPB_H (2026-11-29; FX2 1.01: dsqmenu_fx2_v1, modding/FX2_PORT_DSQMENU.md). Run gen_pb_pp.py first.
 # usage: build_pp.sh [design] [prefix] [suffix]     default dsqmenu_fx2_v1 -> ../helper_fx2/libJit_fx2_U36.so, U37.so, U38.so (step letter U)

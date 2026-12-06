@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """A7C II 2.01 (a7c2_201): every address the De-Squeeze Display menu design (dsqmenu_v7, A7 IV 6.02) needs, found and checked (stage M0 of
 modding/A7C2_PORT_DSQMENU.md, 2026-11-29). Read-only: it reads the 2.01 and 6.02 files and writes evidence/a7c2/dsqmenu_c2_m0.json.
 

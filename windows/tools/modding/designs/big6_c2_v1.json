@@ -1,0 +1,94 @@
+{
+ "design": "big6_c2_v1",
+ "build": "a7c2_201",
+ "camera": "Sony A7C II (ILCE-7CM2) 2.01",
+ "generated_by": "build/build_big6_bodies.py",
+ "ported_from": "big6_v1",
+ "library": "appFw.so",
+ "build_id": "42460d9012c60483c8755fa6bd3c1911",
+ "artifact_sha256": {
+  "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+ },
+ "menu_class_column": 9,
+ "columns": 19,
+ "item_bytes": 272,
+ "custom_key": {
+  "item": "0x3ea2af4",
+  "data_index": 1380,
+  "guards": [
+   "0x3ea29e4",
+   "0x3ea2c04"
+  ],
+  "group_header": null,
+  "movie_shooting_item": "0x3ea26b4"
+ },
+ "leaf": {
+  "number": 1380,
+  "descriptor": "0x59ec358",
+  "events": [
+   "0x21d000a",
+   "0x21d000b"
+  ]
+ },
+ "handler": {
+  "function": "0x1b1d0c4",
+  "slot": "0x595a528",
+  "screen": 6,
+  "model_id": "0x344a",
+  "note": "a recompile of the A7 IV's opener with the same constants (press path inferred)"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "M-ckey-col",
+   "file_off": "0x3ea2b7c",
+   "va": "0x3ea2b7c",
+   "old": "00",
+   "new": "01",
+   "code": false,
+   "note": "HOME (custom-key item 0x3ea2af4, data index 1380), product column 9, key type 0xe (movie)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "M-ckey-col",
+   "file_off": "0x3ea2b7d",
+   "va": "0x3ea2b7d",
+   "old": "00",
+   "new": "01",
+   "code": false,
+   "note": "HOME (custom-key item 0x3ea2af4, data index 1380), product column 9, key type 0xf (movie)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "M-ckey-col",
+   "file_off": "0x3ea2b81",
+   "va": "0x3ea2b81",
+   "old": "00",
+   "new": "01",
+   "code": false,
+   "note": "HOME (custom-key item 0x3ea2af4, data index 1380), product column 9, key type 0x13 (movie)"
+  }
+ ],
+ "sites": [
+  {
+   "file_off": "0x3ea2b7c",
+   "old": "00",
+   "new": "01"
+  },
+  {
+   "file_off": "0x3ea2b7d",
+   "old": "00",
+   "new": "01"
+  },
+  {
+   "file_off": "0x3ea2b81",
+   "old": "00",
+   "new": "01"
+  }
+ ],
+ "pointers": [],
+ "trees": [],
+ "block": null,
+ "summary": "Sony's HOME custom-key function on the A7C II's movie custom keys (three key-type bytes of column 9); a key set to HOME opens Sony's Big 6 Home Screen (screen 6). Movie only; Sony's own rules keep it off on stills and in Direct Rec. Port of the A7 IV's big6_v1.",
+ "status": "built and emulated (levels: helper/emu_pb.py); NOT run on a camera; the handler path of the HOME event is inferred (opener: a recompile of the A7 IV's opener with the same constants (press path inferred))"
+}

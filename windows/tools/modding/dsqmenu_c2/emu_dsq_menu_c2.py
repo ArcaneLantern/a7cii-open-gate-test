@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Sony's menu code of the A7C II 2.01 (a7c2_201) over its own start-up containers in Unicorn: stage M1 of modding/A7C2_PORT_DSQMENU.md.
 
 The A7 IV's machine (build/emu_dsq_menu_v2.py / v3.py) for the A7C II's appFw.so: both segments mapped at their virtual addresses, bss zero,

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 r"""Read-only: where the appFw.so pieces of lcdcycle_v6 (A7 IV 6.02) are in another build (A7C II 2.01 by default).
 
   work\venv\Scripts\python.exe -I -B build/lcdcycle_c2/find_pieces.py [build]

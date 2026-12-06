@@ -1,8 +1,11 @@
 {
  "format": 1,
  "kit": "A7C II",
- "title": "A7C II open gate (kit 1.0)",
- "version": "1.0",
+ "title": "A7C II open gate (kit 1.1)",
+ "version": "1.1",
+ "kit_name": "A7C II open gate test kit",
+ "kit_build": "bd37771995275bc46bb0bc73f8932905",
+ "contributors": "gsaintmartin (the Linux port and the first A7C II field runs), Maximapple (dead/hot-pixel fix, serial number kept out of the log), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
  "subtitle": "Firmware 2.01 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/open_gate_apply_c2.py",
  "sessions": "windows/camera_private",
@@ -77,6 +80,20 @@
     "--putback"
    ],
    "text": "Put a beyond-5.7K state back to stock step by step (add the same --size you applied; a cold boot does the same)."
+  },
+  {
+   "name": "Big 6 Home Screen only (not run on an A7C II yet)",
+   "args": [
+    "--big6-only"
+   ],
+   "text": "Standalone RAM-only step (big6_c2_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), a key other than C2 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state. Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet. The same three bytes work on an A7 IV (confirmed in full). The frame-rate tile may show no guide text. If the camera restarts on the press, the patch is gone (RAM only); set the key back."
+  },
+  {
+   "name": "Put back Big 6",
+   "args": [
+    "--big6-putback"
+   ],
+   "text": "Put back the Big 6 step (big6_c2_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A cold boot does the same."
   },
   {
    "name": "Open-gate dead/hot-pixel fix only (untested on A7C II)",
@@ -209,6 +226,14 @@
    "text": "One more step: in movie mode the C2 key steps the rear screen 3:2 -> 2:1 -> 2.4:1 -> 3:2 (C2 loses its own function in movie mode). Off by default since 2026-11-29: it has been reported not to work on the A7C II."
   },
   {
+   "name": "Big 6 Home Screen (not run on an A7C II yet)",
+   "args": [
+    "--big6"
+   ],
+   "default": false,
+   "text": "One more step at the very end: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C2 > HOME). In movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. With a put back: Big 6 is put back first. Built and emulated (30/30); NOT RUN ON AN A7C II yet (works on an A7 IV)."
+  },
+  {
    "name": "Open-gate dead/hot-pixel fix (untested on A7C II)",
    "args": [
     "--ddx-fix"
@@ -226,6 +251,7 @@
   }
  ],
  "extra": [
+  "--big6",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
