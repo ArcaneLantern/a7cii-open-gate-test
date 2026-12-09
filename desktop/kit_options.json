@@ -111,6 +111,21 @@
    "text": "Put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1): restores the single commit word at 0x8dfc24 first, then zeroes the cave at 0xc2ff40. A cold boot does the same."
   },
   {
+   "name": "4-Axis Anamorphic IBIS Roll Lock only (untested on A7C II)",
+   "args": [
+    "--ibisroll-only"
+   ],
+   "text": "RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation for mechanical gimbal work while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back 4-Axis Anamorphic IBIS Roll Lock",
+   "args": [
+    "--ibisroll-only",
+    "--putback"
+   ],
+   "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -242,6 +257,14 @@
    "text": "Two atomic RAM-only steps (ddxbase_a7cii_v1, Issue #12): redirects open-gate defect-pixel lookup (NTSC 24p and PAL 25p) to Sony's full-sensor 0x8000 BASE list; stock 16:9, S35, and still modes pass through untouched. With a put back: restores the commit word first, then zeroes the cave. OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON AN A7C II (same mechanism hardware-proven on ZV-E1 2.02)."
   },
   {
+   "name": "4-Axis Anamorphic IBIS Roll Lock (untested on A7C II)",
+   "args": [
+    "--ibis-roll-lock"
+   ],
+   "default": false,
+   "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -252,6 +275,7 @@
  ],
  "extra": [
   "--big6",
+  "--ibis-roll-lock",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

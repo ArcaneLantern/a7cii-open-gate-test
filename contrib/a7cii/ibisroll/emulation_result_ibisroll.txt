@@ -1,0 +1,8 @@
+[1/7] stock Thumb-2 baseline: skips Roll reset when active; getters return (0x1111, 0x2222, -450, -450)
+[2/7] level 16 apply ELF: 5 aligned Thumb-2 word writes, DONE
+[3/7] locked Thumb-2 semantics: enters Roll reset block; XY/angle getters return (0, 0, 0, 0)
+[4/7] level 16 idempotency: re-running writes 0 bytes (NOTHING TO DO)
+[5/7] level 17 putback ELF: restores bit-exact stock cpapp-b.bin
+[6/7] foreign site mismatch across all 5 sites: refused cleanly with 0 writes
+[7/7] DMA readback mismatch rollback: NOT DONE, restores stock bit-for-bit
+ALL 7 UNICORN CHECKS PASSED.
