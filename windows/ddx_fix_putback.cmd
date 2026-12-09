@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
 set "VERSION=1.1"
 title A7C II put back dead/hot-pixel fix - kit %VERSION%
 rem Sony A7C II (firmware 2.01): put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12).

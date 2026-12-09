@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+# Copyright (C) 2026 gsaintmartin (contributor; see NOTICE)
 """Apply an open-gate state to a Sony A7C II (ILCE-7CM2, firmware 2.01) for this power-on. (A7C II port of open_gate_apply.py, 2026-11-24)
 
 A FIELD TEST KIT. Every step is the A7 IV's proven step (open_gate_apply.py), rebuilt for the A7C II's firmware: the same tables
@@ -123,10 +125,9 @@ BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C2 to HOM
               "In movie, that key opens Sony's Big 6 Home Screen: frame rate, shutter, ISO, white balance, iris and the picture look.",
               "The same key, or the dial on stills, leaves it. Sony shows a caution where it is not allowed (stills, Direct Rec).",
               "Three bytes of the camera's custom-key table in main-processor memory; independent of every other step.",
-              "Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet. The same three bytes work on an A7 IV",
-              "(confirmed in full). The A7C II's Home opener is a recompile with the same constants, so the press path is inferred; the",
-              "frame-rate tile may show no guide text (two guide texts are missing in this firmware). If the camera restarts on the press,",
-              "the patch is gone (RAM only); set the key back."]
+              "Ran on an A7C II: works (as on an A7 IV). The frame-rate tile may show no guide text (two guide texts are missing in",
+              "this firmware).",
+              "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
 MENU_LINES = ["     MENU > Display Option > De-Squeeze Display (movie or stills; the item Sony hides on the A7C II): 3:2, 2:1, 2.25:1, 2.39:1,",
               "     2.55:1 (1.7x), and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees (bars left and right). One setting",
               "     for both: a choice sets the movie and the stills preview. To put it on a key: MENU > Setup > Custom Key (movie or stills),",
@@ -718,7 +719,7 @@ def main():
                                                             "--putback: the menu's put back first (choose 3:2 in it before)")
     ap.add_argument("--big6", action="store_true", help="one more step at the very end: Sony's HOME function on the movie custom keys (MENU > Setup > "
                                                         "Custom Key, movie, a key other than C2 > HOME), which opens Sony's Big 6 Home Screen (big6_c2_v1; "
-                                                        "NOT RUN ON AN A7C II yet). With --putback: Big 6 is put back first")
+                                                        "works on an A7C II). With --putback: Big 6 is put back first")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (on its own or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step")
     ap.add_argument("--ddx-fix", action="store_true", help="open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12): two atomic RAM-only steps "
@@ -942,7 +943,7 @@ def main():
             say("     In movie C2 still steps 3:2 / 2:1 / 2.4:1 (the movie preview only). After 2.25:1, 2.55:1 or a V choice a C2 press")
             say("     does nothing until 3:2, 2:1 or 2.39:1 is chosen in the menu.")
     if BIG6 in steps:
-        say("     Big 6 (built and emulated, NOT RUN ON AN A7C II yet):")
+        say("     Big 6 (works on an A7C II):")
         for line in BIG6_NOTES[:3]:
             say("       " + line)
     say("  3. Record a few seconds in %s at %s, stop, and play the clip back. The file should be %s." % (formats, rate, size))

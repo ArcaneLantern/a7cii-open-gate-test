@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or build on this work, credit Arcane Lantern (https://github.com/ArcaneLantern) and the contributors named in NOTICE, and keep the GPL-3.0-only licence and the NOTICE terms."
+type: software
+title: "A7C II open gate test kit"
+authors:
+  - name: "Arcane Lantern"
+    website: "https://github.com/ArcaneLantern"
+  - alias: "gsaintmartin"
+    website: "https://github.com/gsaintmartin"
+  - alias: "Maximapple"
+    website: "https://github.com/Maximapple"
+  - alias: "leogenot"
+    website: "https://github.com/leogenot"
+license: GPL-3.0-only
+repository-code: "https://github.com/ArcaneLantern/a7cii-open-gate-test"
+url: "https://github.com/ArcaneLantern"
+references:
+  - type: software
+    title: "Sony-PMCA-RE"
+    authors:
+      - alias: "ma1co"
+    license: MIT
+    repository-code: "https://github.com/ma1co/Sony-PMCA-RE"

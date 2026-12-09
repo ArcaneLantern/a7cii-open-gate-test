@@ -31,6 +31,9 @@ on it. They are additional terms permitted by section 7 of the licence.
         the banner the launchers and scripts print when they start, the
         desktop window's About box and the Android app's About section),
         or, for a work without such a place, in its documentation.
+   A work based on this material that is distributed in any form must also
+   say, in its README or other documentation, that it is based on Arcane
+   Lantern's work, with the link.
    This applies equally to designs, patch sites and values, build ids,
    helper libraries, file formats, findings and documentation taken from
    this repository, whether copied, ported to another camera, translated
@@ -49,6 +52,17 @@ on it. They are additional terms permitted by section 7 of the licence.
    trade name, trademark or service mark, except as needed to give the
    credit required by term 1 and to describe the origin of the work
    truthfully.
+
+4. Names in publicity (section 7(d)).
+   No one may use the name "Arcane Lantern", or the name of any author or
+   contributor named in this file, for publicity purposes: to advertise,
+   promote or endorse a work based on this material, or to state or imply
+   that Arcane Lantern or any of them made, approved, endorses or supports
+   it. In particular, a work based on this material may not use "Arcane
+   Lantern" in its product, app, project or repository name. The truthful
+   statement of origin that terms 1 and 2 require (for example "based on
+   Arcane Lantern's work, https://github.com/ArcaneLantern") is not
+   publicity: it is required.
 
 Removing these terms from a copy is not permitted (section 7, fourth
 paragraph): they travel with the material.
@@ -70,9 +84,14 @@ additional terms above cover Arcane Lantern's material. Thank you to:
   Maximapple              the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1,
                           contrib/a7cii/ddxbase, its tests and launchers; pull
                           request 13), keeping the device serial number out of
-                          the session log (pull request 11), and the firmware
+                          the session log (pull request 11), the firmware
                           version in the known-answer log message (pull
-                          request 18)
+                          request 18), the 4-Axis Anamorphic IBIS Roll Lock
+                          (ibisroll_c2_v1, contrib/a7cii/ibisroll, its tests and
+                          launchers; pull request 19), and the macOS takeover
+                          checks: kernel driver detach after reset, the claim
+                          probe, and the retried first card command (pull
+                          request 14)
   leogenot                the macOS launchers and the macOS USB takeover
                           (macos/, test_macos_takeover.py), written for the
                           A7 IV kit and ported to this one

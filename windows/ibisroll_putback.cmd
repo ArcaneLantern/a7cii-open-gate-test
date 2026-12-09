@@ -1,9 +1,13 @@
 @echo off
-set "VERSION=1.0"
+rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+set "VERSION=1.1"
 title A7C II put back IBIS Roll Lock - kit %VERSION%
 rem Sony A7C II (firmware 2.01): put back 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1).
 rem Restores the 5 coprocessor Roll IBIS words back to stock (level 17).
 cd /d "%~dp0"
+echo ==== A7C II put back IBIS Roll Lock (ibisroll_c2_v1), kit %VERSION% ====
+echo A7C II open gate test kit %VERSION% (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
+echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.
   pause

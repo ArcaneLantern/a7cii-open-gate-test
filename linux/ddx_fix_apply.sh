@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
 # Sony A7C II (firmware 2.01): open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12).
 # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).
 # Writes TEMPORARY bytes into coprocessor RAM (2 atomic steps: cave at 0xc2ff40, then single commit word at 0x8dfc24).

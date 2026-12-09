@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+# Copyright (C) 2026 gsaintmartin (contributor; see NOTICE)
 """CT1 stages 2 and 3: service mode, settings backup, two file reads. Reads only.
 
 Camera: USB Connection Mode = Mass Storage. The camera's USB device needs the

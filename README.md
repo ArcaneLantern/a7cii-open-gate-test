@@ -7,7 +7,7 @@ Writes **temporary settings** into the camera's memory **only**; a cold boot (ba
 >
 > - a contributor's camera recorded the 4K and 5.7K open gate through the Linux launchers (field runs 7 and 12, 2026-11-25);
 > - a user reports that the De-Squeeze Display menu (`--dsq-menu`, kit 0.8) works (2026-11-29);
-> - the Big 6 Home Screen (`--big6`, kit 1.1) has **not** run on an A7C II yet (it works on an A7 IV);
+> - the Big 6 Home Screen (`--big6`, kit 1.1) works on an A7C II (2026-12-09);
 > - on a camera that shows Ver. 2.01 but runs another software build, step 4 refused and nothing was written (see the end of this page).
 >
 > Every step is the A7 IV's working step, rebuilt for the A7C II's firmware: the same tables found at the A7C II's addresses and
@@ -76,7 +76,7 @@ and was checked offline before that: Sony's menu code runs with the step's chang
 emulated, and the write library runs against a model of the camera. If the menu step stops, the steps before it stay applied and
 record as usual. Reports of what each choice shows (movie and stills, the V choices, a custom key) are still welcome.
 
-### Big 6 Home Screen (optional, kit 1.1, not run on an A7C II yet)
+### Big 6 Home Screen (optional, kit 1.1, works on an A7C II)
 
 The A7 IV kit's Big 6 step, ported to the A7C II (`big6_c2_v1`). It adds Sony's **HOME** function to the movie custom keys: then
 **MENU > Setup > Custom Key (movie)**, set a key other than C2 (C2 is the preview cycle's key with `--cycle`) to **HOME**. In movie
@@ -85,13 +85,14 @@ dial on stills, leaves it. It is three bytes of the custom-key table in main-pro
 
 - `--big6`: one more step at the very end of an apply (after `--dsq-menu`); with `--putback` it is put back first.
 - `--big6-only` / `--big6-putback` (`big6_apply` / `big6_putback` launchers): apply or put back this step alone, on its own or on top
-  of an open-gate state. Set the key back to another function before a put back.
+  of an open-gate state. A put back (or a cold boot) takes HOME off the key lists; a key already set to HOME keeps it (below).
 - In the window and the app: the *Big 6 Home Screen* box and the *Big 6 Home Screen only* / *Put back Big 6* buttons.
 
-**Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet.** The same three bytes work on an A7 IV
-(confirmed in full). The A7C II's Home opener is a recompile with the same constants, so the press path is inferred; the frame-rate
-tile may show no guide text (two guide texts are missing in this firmware). If the camera restarts on the press, the patch is gone
-(RAM only); set the key back. Please report what each tile shows and whether the key opens and closes it.
+**Works on an A7C II** (2026-12-09), as on the A7 IV. It was built and emulated first (30/30 on the A7C II's own firmware). The
+frame-rate tile may show no guide text (two guide texts are missing in this firmware).
+
+A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again. The
+Custom Key menu may then show that key as blank. To stop it, set the key to another function.
 
 ### One USB connection for the whole apply (since 2026-11-29)
 
@@ -151,7 +152,7 @@ driver need admin rights. No driver is installed. The sessions are in `windows/c
 ## Android
 
 **App 1.1 (2026-12-06):** the *Big 6 Home Screen* box adds `--big6` to Apply and Put back, and *Apply Big 6 only* / *Put back Big 6*
-run that step alone (NOT RUN ON AN A7C II yet). An *About* section shows the app's version, the kit's build id, the licence and the
+run that step alone (works on an A7C II). An *About* section shows the app's version, the kit's build id, the licence and the
 credit. Not run on a phone yet.
 
 **App 0.9 (2026-11-29): USB fix.** The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet. Also in 0.9 (2026-11-30, with kit 0.9): the screen's notes say what has run on A7C II cameras, and the De-Squeeze menu option that it works.
@@ -212,7 +213,9 @@ If you use this work, or anything taken from it (code, designs, patch sites and 
 
 - keep the copyright line and the link above, and the LICENSE and NOTICE files;
 - credit **Arcane Lantern** with a link to https://github.com/ArcaneLantern, in your source, your README and where your program shows its legal notices;
-- mark your changes, and don't present this work, or a work based on it, as your own original work or claim copyright in it.
+- mark your changes, and don't present this work, or a work based on it, as your own original work or claim copyright in it;
+- keep the licence: a work based on this one stays GPL-3.0-only with the NOTICE terms, so it can't be relicensed (MIT, Apache or closed source);
+- don't use the name Arcane Lantern, or our contributors' names, to promote your work or in its name: "based on Arcane Lantern's work" with the link is the credit to give.
 
 Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
 

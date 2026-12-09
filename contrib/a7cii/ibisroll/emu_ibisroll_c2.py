@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+# Part of the A7C II open gate test kit, https://github.com/ArcaneLantern/a7cii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """End-to-end Unicorn ARM64 (write ELF) + ARM32 Thumb-2 (cpapp-b.bin) emulator for `ibisroll_c2_v1`.
 
 Target: Sony A7C II (ILCE-7CM2), firmware 2.01, cpapp-b.bin (load base 0x108000).
