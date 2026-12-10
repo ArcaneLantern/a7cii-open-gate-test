@@ -335,6 +335,9 @@ def outcome(folder, facts_key):
         return False, "the camera gave no complete result", sha
     if f.get("undo_incomplete"):
         return False, "A STEP FAILED AND ITS UNDO DID NOT COMPLETE", sha
+    if facts_key == "level18":
+        v = f.get("verdict")
+        return (v in ("READY", "APPLIED"), "verdict: %s" % (v or "UNKNOWN"), sha)
     if f.get("done"):
         return True, "done", sha
     if f.get("nothing_to_do"):
@@ -679,6 +682,80 @@ def ibisroll_standalone(argv):
     say("=" * 78)
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
+CARDSPEED_CHECK = (18, "cardspeed_c2_v1", P.PINS[(18, "cardspeed_c2_v1")], "level18",
+                   "check (read-only) cardspeed_c2_v1: libmpr.so ELF header, 636-byte guard and both sites; no write")
+CARDSPEED_APPLY = (19, "cardspeed_c2_v1", P.PINS[(19, "cardspeed_c2_v1")], "level1920",
+                   "apply cardspeed_c2_v1 (movie card-speed check off: 2 NOPs in libmpr.so; offline-emulated only)")
+CARDSPEED_PUTBACK = (20, "cardspeed_c2_v1", P.PINS[(20, "cardspeed_c2_v1")], "level1920",
+                     "put back cardspeed_c2_v1 (restore both libmpr.so card-speed instructions)")
+CARDSPEED_NOTES = [
+    "Card-speed check off (cardspeed_c2_v1): turns two 'card too slow' stores in libmpr.so RateCheck::GetMediaTransferRateInh",
+    "(0x105810, 0x1058b0) into NOPs; a setting missing from Sony's tables is still refused (0x400). Independent of open-gate states.",
+    "OFFLINE-EMULATED ONLY (28/28 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (hardware-proven on ZV-E1 #32 and FX30).",
+    "Risk: if a card cannot keep up, recording stops and the clip can be lost. Use a card with nothing you need on it.",
+]
+
+
+def cardspeed_standalone(mode, argv):
+    """Standalone card-speed check / apply / put back (cardspeed_c2_v1): independent of open-gate states."""
+    replug = "--replug" in argv
+    steps = [CARDSPEED_CHECK] if mode == "check" else ([CARDSPEED_PUTBACK] if mode == "putback" else [CARDSPEED_APPLY])
+    title = ("Sony A7C II (firmware %s) — card-speed check (read-only)" % FIRMWARE if mode == "check"
+             else "Sony A7C II (firmware %s) — put back card-speed check" % FIRMWARE if mode == "putback"
+             else "Sony A7C II (firmware %s) — card-speed check off (offline-emulated)" % FIRMWARE)
+    if "--selftest" in argv:
+        return offline("--selftest", steps, one=not replug)
+    if "--dry-run" in argv:
+        return offline("--dry-run", steps, one=not replug)
+    say(title)
+    say("-" * 78)
+    say()
+    if mode == "check":
+        say("This is READ-ONLY (zero memory writes): checks libmpr.so's ELF header, 636-byte guard range and both sites.")
+    else:
+        say("This writes TEMPORARY bytes into libmpr.so in the camera's RAM (not firmware, not settings).")
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in CARDSPEED_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            if got:
+                clear = got
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+    say()
+    say("=" * 78)
+    say("DONE: card-speed check complete (read-only)." if mode == "check"
+        else "DONE: card-speed check PUT BACK." if mode == "putback"
+        else "DONE: card-speed check OFF (RAM only).")
+    say("=" * 78)
+    if mode != "check":
+        say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
 
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
@@ -693,6 +770,12 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    cs_flags = [f for f in ("--cardspeed-check", "--cardspeed-only", "--cardspeed-putback") if f in sys.argv[1:]]
+    if cs_flags:
+        if len(cs_flags) > 1:
+            raise SystemExit("Use only one of --cardspeed-check, --cardspeed-only, --cardspeed-putback. Nothing was sent.")
+        mode = "check" if cs_flags[0] == "--cardspeed-check" else ("putback" if cs_flags[0] == "--cardspeed-putback" else "apply")
+        return cardspeed_standalone(mode, sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
