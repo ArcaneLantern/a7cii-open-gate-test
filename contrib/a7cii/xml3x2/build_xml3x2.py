@@ -19,8 +19,14 @@ Scope (ported from hardware-proven ZV-E1 2.02 xml3x2_zv_v1, ArcaneLantern/zve1-o
        - Leaves 1280x720, 1920x1080, 4096x2160, 7680x4320, and stock 3840x2160 100% untouched.
        - Codec key validator (0x24cb6c) runs prior to the hook on stock videoInfo and succeeds;
          Gyroflow <Device> XML metadata path is untouched.
-  2. L2-lvl-avc at 0x21ee44 (`b.eq -> b.hs`): fixes Long-GOP XAVC S avcC level (4.0 -> 5.1/5.2/6.0)
-     for heights > 2160 (2560, 2880, 3840, 4288, etc.), leaving <= 2160 (1080p L4.1/4.2, 720p L4.0) untouched.
+  2. L2-lvl-avc (`CalcCodecLevel` at 0x21ee44, `b.eq -> b.hs`): fixes Long-GOP XAVC S avcC level for
+     w >= 3840, h >= 2160 (2560, 2880, 3840, 4288, etc.): outputs L5.1 (0x33) at 24/25/30p,
+     L5.2 (0x34) at 50/60p, and L6.0 (0x3c) at 100/120p instead of falling back to L4.0
+     (while av-cam.bin encoder SPS declares 6.0/6.1 on 5.7K ogfile57*), leaving <= 2160
+     (1080p L4.1/4.2, 720p L4.0) untouched.
+
+Firmware target: currently targets 32014_05.2025101101 libmpr.so (4fb6d886...) and refuses with
+0 writes on earlier 32014_05.2025092301 (1da7cd62...) via its read-only guards.
 
 Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE.
 The identical mechanism is hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).
@@ -423,7 +429,8 @@ def emulate_patched_libmpr_behaviour(lib_img: bytes):
             else:
                 assert (pix, vline, asp) == (rw, rh, 1), f"{label} ({rw}x{rh}): got {(pix, vline, asp)}"
 
-    fps_map_4k = [
+    # Targets 32014_05.2025101101 libmpr.so (4fb6d886...); refuses with 0 writes on 32014_05.2025092301 (1da7cd62...).
+    fps_map_4k = [  # w >= 3840, h >= 2160 avcC level output (av-cam.bin SPS declares 6.0/6.1 on 5.7K ogfile57*)
         (0x0017F9DC, 0x33),  # 23.976p -> L5.1
         (0x00190000, 0x33),  # 25p     -> L5.1
         (0x001DF853, 0x33),  # 29.97p  -> L5.1

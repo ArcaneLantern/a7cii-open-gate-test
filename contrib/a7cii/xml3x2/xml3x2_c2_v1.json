@@ -1,8 +1,8 @@
 {
  "design": "xml3x2_c2_v1",
  "build": "a7c2_201",
- "camera": "A7C II, firmware 2.01 (offline-emulated only, NOT yet run on physical A7C II hardware)",
- "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "camera": "A7C II, firmware 2.01 (targets 32014_05.2025101101 libmpr.so 4fb6d886...; refuses with 0 writes on earlier 32014_05.2025092301 1da7cd62... via read-only guards; offline-emulated only, NOT yet run on physical A7C II hardware)",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S avcC level polish (CalcCodecLevel 0x21ee44: L5.1/0x33 at 24/25/30p, L5.2/0x34 at 50/60p, L6.0/0x3c at 100/120p for w >= 3840, h >= 2160; av-cam.bin SPS declares 6.0/6.1 on 5.7K ogfile57*)",
  "artifact_sha256": {
   "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9"
  },
@@ -82,7 +82,7 @@
    "old": "20040054",
    "new": "22040054",
    "code": true,
-   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+   "note": "CalcCodecLevel (0x21ee44) b.eq -> b.hs (w >= 3840, h >= 2160): outputs avcC L5.1 (0x33) at 24/25/30p, L5.2 (0x34) at 50/60p, L6.0 (0x3c) at 100/120p (while av-cam.bin SPS declares 6.0/6.1 on 5.7K ogfile57*)"
   },
   {
    "binary": "libmpr.so",
