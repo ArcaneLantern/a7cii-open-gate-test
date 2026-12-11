@@ -1,0 +1,120 @@
+{
+ "design": "gpma_movie_af_c2_v1",
+ "title": "ILCE-7CM2 2.01: bypass GPMA (LA-EA5) movie-mode MF restriction by remapping the HAITA setter's RESTRICTION value (2) to NOT_RESTRICTION (1) at the store site",
+ "family": "appfw-gpma-af",
+ "library": "appFw.so",
+ "build": "a7c2_201",
+ "artifact_sha256": {
+  "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+ },
+ "mechanism": {
+  "haita_factor": "PRM_focus_mode_mf_exclusion_for_lens_gpma_factor",
+  "class": "scr7225_0003_movie_noinfo_controller",
+  "vtable": "0x05b1d358",
+  "typeinfo_gpma": "0x05b79e48",
+  "typeinfo_image_jump": "0x05baa5f8",
+  "prm_slot": "0x057fd938",
+  "bss_array_base": "0x07603190",
+  "bss_stride": "0x5000",
+  "state_offset": "0x190",
+  "values": {
+   "0": "unset (image_jump initial)",
+   "1": "NOT_RESTRICTION (AF allowed)",
+   "2": "RESTRICTION (MF forced, movie mode with GPMA adapter)",
+   "3+": "operating_image_jump_parts_t states (unrelated)"
+  },
+  "getter": "0x0230c168 (vtable slot 6, shared between GPMA and image_jump — not safe to patch)",
+  "setter": "0x0230c1ac (vtable slot 7, the patch target)",
+  "init_wrapper": "0x01cb0a08",
+  "initializer": "0x01cb0870"
+ },
+ "goes_with": "any configuration; the patch acts only on the GPMA HAITA factor's setter and does not depend on open-gate, HEVC or any other mod",
+ "while_applied": [
+  "AF-S, AF-A and AF-C are available in movie mode with an LA-EA5 adapter (the HAITA engine's RESTRICTION value is silently stored as NOT_RESTRICTION)",
+  "stills-mode AF is unaffected (the HAITA engine sends NOT_RESTRICTION in stills mode, which passes through unchanged)",
+  "image_jump (values 3+) and all other HAITA factors sharing this vtable are unaffected"
+ ],
+ "not_checked": [
+  "on an ILCE-7CM2: nothing of this design has run; the patch is based on static disassembly of firmware 2.01 appFw.so",
+  "whether phase-detect AF through the LA-EA5 is mechanically reliable in continuous movie recording (the restriction may exist for a reason beyond market segmentation)",
+  "whether a spurious image_jump notification on its first transition (0 -> 3+) causes any visible side effect (see known_deviations)"
+ ],
+ "known_deviations": [
+  {
+   "case": "(old=0, new>=3): image_jump first state set from unset",
+   "stock": "returns silently via secondary path (no notification sent)",
+   "patched": "CBNZ W1 routes to notification path, which sends an image_jump notification",
+   "why_harmless": "GPMA factors only receive values 1-2 (enum has 2 entries), so this case never occurs for GPMA objects. For image_jump objects: the initializer already stores image_jump typeinfo at [obj+0x198], so the notification re-stores the same typeinfo and propagates a real state change. The notification is redundant but correct — it informs dependent factors of a change that did occur.",
+   "fix_options": "needs 6 instructions (CMP, CSINC, STR, SUBS, CBNZ, B.EQ) in 5 slots; a code-cave trampoline or patching the caller instead would eliminate the deviation entirely"
+  }
+ ],
+ "guard_ranges": [
+  {
+   "file_off": "0x0",
+   "len": 16,
+   "why": "the ELF header"
+  },
+  {
+   "file_off": "0x0230c1ac",
+   "len": 48,
+   "why": "the HAITA factor setter function: LDR through the two notification tail-calls (slot 7 of vtable 0x5b1d358)"
+  },
+  {
+   "file_off": "0x05b1d358",
+   "len": 64,
+   "why": "vtable of scr7225_0003_movie_noinfo_controller (8 slots, 8 bytes each)"
+  }
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "haita-setter-remap",
+   "file_off": "0x0230c1b0",
+   "va": "0x0230c1b0",
+   "old": "019001B9",
+   "new": "3F080071",
+   "code": true,
+   "note": "STR W1,[X0,#0x190] -> CMP W1,#2 : test whether the incoming value is RESTRICTION"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "haita-setter-remap",
+   "file_off": "0x0230c1b4",
+   "va": "0x0230c1b4",
+   "old": "82000035",
+   "new": "21149F1A",
+   "code": true,
+   "note": "CBNZ W2,#0x230c1c4 -> CSINC W1,W1,WZR,NE : if EQ (value==2) then W1=1, else W1 unchanged"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "haita-setter-remap",
+   "file_off": "0x0230c1b8",
+   "va": "0x0230c1b8",
+   "old": "23040051",
+   "new": "019001B9",
+   "code": true,
+   "note": "SUB W3,W1,#1 -> STR W1,[X0,#0x190] : store the (possibly remapped) value"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "haita-setter-remap",
+   "file_off": "0x0230c1bc",
+   "va": "0x0230c1bc",
+   "old": "7F040071",
+   "new": "42000035",
+   "code": true,
+   "note": "CMP W3,#1 -> CBNZ W2,#0x230c1c4 : if old!=0, goto secondary path (preserves stock logic)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "haita-setter-remap",
+   "file_off": "0x0230c1c0",
+   "va": "0x0230c1c0",
+   "old": "A9000054",
+   "new": "A1000035",
+   "code": true,
+   "note": "B.LS #0x230c1d4 -> CBNZ W1,#0x230c1d4 : if new!=0, goto notification path (see known_deviations for (0,>=3) case)"
+  }
+ ]
+}
