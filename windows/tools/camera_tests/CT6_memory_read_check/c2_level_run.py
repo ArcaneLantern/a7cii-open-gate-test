@@ -167,9 +167,9 @@ PINS.update({
 # xml3x2_c2_v1 (contrib/a7cii/xml3x2): scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x6e260 + hook 0x24f64c) + Long-GOP AVC level fix (0x21ee44) in libmpr.so.
 # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (identical mechanism hardware-proven on ZV-E1 2.02, ArcaneLantern/zve1-open-gate-test#35).
 PINS.update({
-    (36, "xml3x2_c2_v1"): "ac1b664093cc36a39e5328c3120a00066c19b225fa7a4dbc87344f6297f71f22",
-    (37, "xml3x2_c2_v1"): "21b256356ab6d6e2223636d5fd7685d7809d163e5cdb0ee6daf18aacc61097a5",
-    (38, "xml3x2_c2_v1"): "fdf8d87233eb254086d222f9fca509433bf7526fc0f970d3eb7f11b8bff02f7d",
+    (36, "xml3x2_c2_v1"): "037f1b74eb2eaaa530f175321a50c4f54608c14d77e57f5d3cbef247e8796b99",
+    (37, "xml3x2_c2_v1"): "7c5f6ad703b3d3ea340b9906a980fce62f0a3163fd27e45e5cea1d8d3cd4faf9",
+    (38, "xml3x2_c2_v1"): "c06349b4bc3184f5df6d9d1c070b1f4d867746cb89deb4ffe4d5ed8861249d85",
 })
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}

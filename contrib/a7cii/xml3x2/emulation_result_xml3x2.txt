@@ -5,7 +5,7 @@
 [5/7] level38 putback: hook 0x24f64c restored FIRST, bit-exact stock verified
 [6/7] guard & site refusals: 58/58 refused with 0 writes
 [7/7] write-failure rollbacks: 16/16 restored bit-exact
-  libJit_c2_level36_xml3x2_c2_v1.so   16064 B  sha256=ac1b664093cc36a39e5328c3120a00066c19b225fa7a4dbc87344f6297f71f22
-  libJit_c2_level37_xml3x2_c2_v1.so   17664 B  sha256=21b256356ab6d6e2223636d5fd7685d7809d163e5cdb0ee6daf18aacc61097a5
-  libJit_c2_level38_xml3x2_c2_v1.so   17712 B  sha256=fdf8d87233eb254086d222f9fca509433bf7526fc0f970d3eb7f11b8bff02f7d
+  libJit_c2_level36_xml3x2_c2_v1.so   17544 B  sha256=037f1b74eb2eaaa530f175321a50c4f54608c14d77e57f5d3cbef247e8796b99
+  libJit_c2_level37_xml3x2_c2_v1.so   19184 B  sha256=7c5f6ad703b3d3ea340b9906a980fce62f0a3163fd27e45e5cea1d8d3cd4faf9
+  libJit_c2_level38_xml3x2_c2_v1.so   19296 B  sha256=c06349b4bc3184f5df6d9d1c070b1f4d867746cb89deb4ffe4d5ed8861249d85
 7 checks passed, 0 failed
