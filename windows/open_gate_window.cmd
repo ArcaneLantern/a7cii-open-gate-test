@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7C II window - kit %VERSION%
 echo ==== A7C II window, kit %VERSION% ====
 echo A7C II open gate test kit %VERSION% (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern

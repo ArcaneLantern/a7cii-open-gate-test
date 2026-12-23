@@ -1,11 +1,11 @@
 {
  "format": 1,
  "kit": "A7C II",
- "title": "A7C II open gate (kit 1.1)",
- "version": "1.1",
+ "title": "A7C II open gate (kit 1.2)",
+ "version": "1.2",
  "kit_name": "A7C II open gate test kit",
  "kit_build": "bd37771995275bc46bb0bc73f8932905",
- "contributors": "gsaintmartin (the Linux port and the first A7C II field runs), Maximapple (dead/hot-pixel fix, serial number kept out of the log), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
+ "contributors": "gsaintmartin (the Linux port and the first A7C II field runs), Maximapple (dead/hot-pixel fix, serial number kept out of the log), leogenot (macOS launchers and USB takeover, from the A7 IV kit), jeromykovatana (the cause of the saved 5.7K setting)",
  "subtitle": "Firmware 2.01 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/open_gate_apply_c2.py",
  "sessions": "windows/camera_private",
@@ -30,7 +30,7 @@
    "args": [
     "--real57"
    ],
-   "text": "5.7K open gate: 5760x3840 at 300 Mbps on the 100M settings (use a fast card; --rate100 for the menu's rate), rear screen 3:2 (the C2 preview cycle only with --cycle)."
+   "text": "NEW FORM since kit 1.2, not yet run on a camera (the earlier form recorded; it left a setting the camera saves). 5.7K open gate: 5760x3840 at 300 Mbps on the 100M settings (use a fast card; --rate100 for the menu's rate), rear screen 3:2 (the C2 preview cycle only with --cycle)."
   },
   {
    "name": "Put back the 4K state",
@@ -80,6 +80,13 @@
     "--putback"
    ],
    "text": "Put a beyond-5.7K state back to stock step by step (add the same --size you applied; a cold boot does the same)."
+  },
+  {
+   "name": "Clear the saved 5.7K setting",
+   "args": [
+    "--clear-57k-setting"
+   ],
+   "text": "For a camera that ever had 5.7K, 6.9K or a size beyond 5.7K from a kit before 1.2: those steps set one byte that the camera SAVES, so taking the battery out does not clear it, and with it S&Q in HD at 240 fps restarted a tester's FX30. This writes 0 only if the byte reads 3. Afterwards switch the camera off with the POWER SWITCH and wait 10 seconds. Emulated; not yet run on a camera."
   },
   {
    "name": "Big 6 Home Screen only",

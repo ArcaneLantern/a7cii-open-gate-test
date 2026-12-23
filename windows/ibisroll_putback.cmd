@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7C II put back IBIS Roll Lock - kit %VERSION%
 rem Sony A7C II (firmware 2.01): put back 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1).
 rem Restores the 5 coprocessor Roll IBIS words back to stock (level 17).

@@ -25,7 +25,16 @@ for L in 13 14; do
   "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb4688_c2_v1.h"' -DDMM_GLOBALS=0x01a8c000UL -DG_WORKSPACE=0x558U -DG_UNITS=0x0acU \
     readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_dmmwb4688_c2_v1.so"; OUT+=("level${L}_dmmwb4688_c2_v1")
 done
-for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
+for D in outsz2560_c2_v1 og57cp_c2_v4 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
+# 2026-12-23: the clear step for the unit-count byte that the camera saves (a 3 left by the 5.7K-family steps of kits before 1.2). Level 16 only: a level 17
+# would write the 3 again. The cause was found by jeromykovatana (fx30-open-gate-test issue 31; see NOTICE).
+"${CC[@]}" -DLEVEL=16 "-DWORDS_H=\"expected_words_units0_c2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level16_units0_c2_v1.so"; OUT+=("level16_units0_c2_v1")
+# 2026-12-23: the output steps of the sizes beyond 5.7K, in the same new form
+for D in og5760x4224cp_c2_v2 og6144x3968cp_c2_v2 og6144x4096cp_c2_v2 og6528x4224cp_c2_v2 og6528x4288cp_c2_v2; do
   for L in 16 17; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
@@ -48,7 +57,7 @@ for D in ogan7008_c2_v1 ogan7008_880_c2_v1; do
   done
 done
 for L in 16 17; do
-  "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_ogan69cp_c2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_ogan69cp_c2_v1.so"; OUT+=("level${L}_ogan69cp_c2_v1")
+  "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_ogan69cp_c2_v2.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_ogan69cp_c2_v2.so"; OUT+=("level${L}_ogan69cp_c2_v2")
 done
 for D in ogfile69r300m1_c2_v4 ogfile69_c2_v1; do
   for L in 19 20; do

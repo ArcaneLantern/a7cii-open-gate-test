@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7C II IBIS Roll Lock - kit %VERSION%
 rem Sony A7C II (firmware 2.01): 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1).
 rem OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 / FX3).

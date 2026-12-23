@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+# The saved 5.7K setting (kit 1.2): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31; see NOTICE).
 """Sony A7C II (ILCE-7CM2) firmware 2.01: run ONE pinned write library of the A7C II open-gate kit (A7C II port, 2026-11-24).
 
   python -I -B c2_level_run.py --go --level <L> --design <name> --firmware-shown 2.01 --library-sha256 <the pinned hash>
@@ -25,7 +26,7 @@ import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
 
 FIRMWARE, MODEL = "2.01", "ILCE-7CM2"
-KIT_VERSION = "1.1"                                     # shown by every launcher, the desktop window and the app (versionName)
+KIT_VERSION = "1.2"                                     # shown by every launcher, the desktop window and the app (versionName)
 KIT_BUILD = "bd37771995275bc46bb0bc73f8932905"          # this kit's build id: printed in the banner and written into every session's manifest.json
 CREDIT = ["A7C II open gate test kit %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_VERSION, KIT_BUILD),
           "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
@@ -43,8 +44,14 @@ PINS = {
     (6, "og57n880_c2_v1"): "a6e1f2bc182c00a7c7d8142da7175434596c98fabb4c476c512bc57a5ebc6904",
     (16, "outsz2560_c2_v1"): "a8b391809475f3742c05935970328677bd210e8ae69edc82f42355f032e83dc3",
     (17, "outsz2560_c2_v1"): "3925b3cd6afcd7138117bdf098c1f832f2d2bc077ca912a1ba27a7646dd32be2",
-    (16, "og57cp_c2_v3"): "3b22b7cff09c1420099a79cfaf16ed8d8cdb65b6860401ab6e786c0ada4dedf2",
-    (17, "og57cp_c2_v3"): "209e046c47f9e0add8c2f9463fd6fc3e5f18a7606181a6e9684ce72a40772d05",
+    # og57cp_c2_v4 (2026-12-23) = v3 without the unit-count setting 0x1a533b4 = 3. That byte lies in a block the camera saves at a switch-off (item 0x30072) and
+    # loads at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x4c0dbc) ends in its FATAL for modes that run on fewer scaler
+    # units. v4 changes one instruction of that rule instead (0x4c0e0c). The same for the v2 steps of 6.9K and of the sizes beyond 5.7K. Emulated only.
+    (16, "og57cp_c2_v4"): "e7f8620d0e4d1f8c0cd646692065ca36cb96e27dacdd8ad3f70a98c889576487",
+    (17, "og57cp_c2_v4"): "e810096f9b5daa07c93a6325ad6124bebb93ef99e46f839a1bb2fc5bb4e13e67",
+    # units0_c2_v1: the unit-count setting back to the camera's own 0, only if it reads 3 (the 5.7K-family steps of kits before 1.2 left it). Level 16
+    # only: a level 17 would write the 3 again.
+    (16, "units0_c2_v1"): "3287603839021b2a870cacefd335c9ed8af7a9f70b6627c52fb50c55129b59f9",
     (16, "lcdfill_c2_v2"): "4f0903afb480622e558ca163f0a07ac31d922e35b91cc30c1131cf8c81a90dfe",
     (17, "lcdfill_c2_v2"): "1ff0f53b1505212b0704bc1db6af3866c583da7488cfbb943e3e08700be9abb9",
     (19, "ogfile2560_hs_s_c2_v1"): "b00a8a6ac52d44f513568f1ffa29df5330965ab46c29dab058110298cf5c233a",
@@ -61,36 +68,36 @@ PINS = {
     (20, "ogfile57r300m1_c2_v4"): "1cb2149c38aea617514bf299534724d265811d78bdf96fc844dcfe089568a37f",
     # 2026-12-01 (session BEYOND; build/build_og_beyond57k.py, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on a camera set to PAL, the five sizes of the
     # FX2's pull request 18 (5760x4224, 6144x3968, 6144x4096, 6528x4224, 6528x4288): sensor step (levels 5/6, og57n880_c2_v1 with the size's two first-stage
-    # records, drive mode 0x880), output step (levels 16/17: og57cp_c2_v3 with the size and, from 6144x4096 up, the three key-0x5f2 output units enlarged),
+    # records, drive mode 0x880), output step (levels 16/17: og57cp_c2_v4 with the size and, from 6144x4096 up, the three key-0x5f2 output units enlarged),
     # encoder step (levels 19/20: ogfile57r300m1_c2_v4 at the size). helper_c2/build_c2_beyond57k.sh; emulated by emu_c2_write.py. Not run on an A7C II.
     (5, "og5760x4224n880_c2_v1"): "fc8e8031438ee9c584df00ae575bd6d4b169fbbbd869ae4cfbfd7906857e9ba1",
     (6, "og5760x4224n880_c2_v1"): "88a62ec17570361e5e10d7944523654e9e940a65c6c3c0b816bf6c750a506034",
-    (16, "og5760x4224cp_c2_v1"): "2d906204d2c4b2a4a718b157b60557f273ae944a2138350d7385d5e74823b5f2",
-    (17, "og5760x4224cp_c2_v1"): "d7e3f89204d4edba91e571eff9026dba12860eaea70a7b4869ae6d3adbf0b1ed",
+    (16, "og5760x4224cp_c2_v2"): "a73a6c6d870fbfdc89fac0a5888ddbcef8854ee4775cc1e8f5af3447f7e6b25e",
+    (17, "og5760x4224cp_c2_v2"): "8307cb6249df596ac6d4f7c2010e197b505d5499630a5eb6981cd737317becd2",
     (19, "ogfile5760x4224_c2_v1"): "4f924ac97b5dc2f25135cf176d14c9e122db11e90dc077cc8d0b76ea046defae",
     (20, "ogfile5760x4224_c2_v1"): "81d0c03ced04a33dbc7d73a6f1297550d1c08f859047ab2bb5339ec826cc68f9",
     (5, "og6144x3968n880_c2_v1"): "d49be0573eab5186f7657ae45baf2ad50e4bcd1963df86cd40b6d2e90e44ab04",
     (6, "og6144x3968n880_c2_v1"): "77a9fae964b869ba1eea8c71ddca3f37468345ffaba64a08cc1421b1181b0025",
-    (16, "og6144x3968cp_c2_v1"): "68e480c8f5a566b6d28a64c3f845f0a672569d8fe9987dd4886907b89148fd9d",
-    (17, "og6144x3968cp_c2_v1"): "3979adca290cc9ede8aded0889af0c8882e3e75c358ef8cb4162aae0ed953cd7",
+    (16, "og6144x3968cp_c2_v2"): "b4635f952a748b9034365885445860ffefa1b1fe7d4e3599eebe61dd50d430f4",
+    (17, "og6144x3968cp_c2_v2"): "21bfbfc42d62956aece4e84dcbeba749b65fdf35cdda07ffffa6e7f7b3ee949f",
     (19, "ogfile6144x3968_c2_v1"): "6478daa8cff8dc18b7db5081ed4a507f81dfd1dc4a4c53d3c62182c65c31b41d",
     (20, "ogfile6144x3968_c2_v1"): "10d82b8defbee941b7d149beaa3fe3526dac0056ed6647627b380d9b52655705",
     (5, "og6144x4096n880_c2_v1"): "69e652a5c33636cfa0e3e0d58b77512ed4ca29e9913ad0dc81acb5d46c852da9",
     (6, "og6144x4096n880_c2_v1"): "c861b4caf525c66a2f73a8f37f719b914b7c5252c7a7a36b9e44fb0aea7683a7",
-    (16, "og6144x4096cp_c2_v1"): "4e72f248e4d07a990e8072586626fe0eb038068e277038eda74a5d46b183fdda",
-    (17, "og6144x4096cp_c2_v1"): "9b58966b3e70ea5c70992d7f4722e0c13367f5a47376b9ebda12850ea6cbd0be",
+    (16, "og6144x4096cp_c2_v2"): "a8621b4f329717ebe1ce1e5ad5d03443ad74452560d8c2141dd4e7ac12462675",
+    (17, "og6144x4096cp_c2_v2"): "d265fc1a377c9c124ff8ecf2e2416d7c73cb91ad1f24406697b06b6aa88b557c",
     (19, "ogfile6144x4096_c2_v1"): "2089f44b21e5dc7b73e34e6f2934b10b519e407ac0453ef29f40966645af6aed",
     (20, "ogfile6144x4096_c2_v1"): "fac1de831d43be65bc77526ec7f397e631ded7c1c1fe9076c18a5c6d308d81ad",
     (5, "og6528x4224n880_c2_v1"): "ef9f7bfb61d6a0b0db5b3ed1d7d46d795e8ce8092343d9e471b9ddcf22efa814",
     (6, "og6528x4224n880_c2_v1"): "88d8c0f685901b108d56f0cae1e8dd713a57799a6f8bca048df41e86a94f956d",
-    (16, "og6528x4224cp_c2_v1"): "f9eaeee66301c7e4ad93464e121fb1e0cea44fdd6685f0803e656d6b0e4d4546",
-    (17, "og6528x4224cp_c2_v1"): "7d8e68719a08085658ff48e65cc5ae35074b558c452bbfaaaf1015f9c5a65c79",
+    (16, "og6528x4224cp_c2_v2"): "542603e8e28d7836d88f28a6c9c7adace61e24818935c8d53119f63007302141",
+    (17, "og6528x4224cp_c2_v2"): "12c66ca3dee436cb9ffaa4cc40a2279d28d6a76578c76172b6dc0faed6eb67a5",
     (19, "ogfile6528x4224_c2_v1"): "393f02ba7f55fdcb2be70562a7708012dc7a1d67403c4618d1409826a149df30",
     (20, "ogfile6528x4224_c2_v1"): "27c8daebe4e6ce70554a26e5b282bacd1fcb2e83f7d5e2ff3706f736b7ea77c2",
     (5, "og6528x4288n880_c2_v1"): "490787b97e7aa60118d9fcac780b84d892517b06bbf15f2bc8b3f0dc7856ee19",
     (6, "og6528x4288n880_c2_v1"): "60c9d60419c27e9e709effa93f9a64cd1202b56ee99bb04b52405367b492cd90",
-    (16, "og6528x4288cp_c2_v1"): "b691e9ef019769e0c177e2faaa4519d47300957d7cd17a5a304007442aee0aaa",
-    (17, "og6528x4288cp_c2_v1"): "34c2fb4c9bb3ca946034211da819b56fb1296d3dc2ce4ee227f7fe0c1ad1f9aa",
+    (16, "og6528x4288cp_c2_v2"): "b009a7b278696fede05c5446166af320f712418a1e9dfee496228d55c7f78a57",
+    (17, "og6528x4288cp_c2_v2"): "58f549721c86c6e7b9952ee0bd5a90d596588104989dec7ac433c71a99e7ca5f",
     (19, "ogfile6528x4288_c2_v1"): "ab4e90520c98ee8458f1b1be6387ff0416c380086940b80408628f4aaead6a40",
     (20, "ogfile6528x4288_c2_v1"): "f9b7c14bdd5f7a5e9c88aafdf64f8d5914093fd54579a48a728eca024f4a7756",
     # the C2 preview routine in appFw.so (build/build_lcdcycle_c2.py; its cave is in .rela.dyn: modding/A7C2_PORT_LCDCYCLE.md)
@@ -123,8 +130,8 @@ PINS.update({
     (6, "ogan7008_c2_v1"): "26409783c2a17a19dadac0d634ee8a946653abed974c4521a2d667ab34be9ecd",
     (5, "ogan7008_880_c2_v1"): "897d06a75b6caf1425860bdab0d2fff0120932eae1f5dbf8628c982d09109999",
     (6, "ogan7008_880_c2_v1"): "c12a81c0b3051caa9617952b68e7b024c15e69dd424e0da8e56567478d6e3448",
-    (16, "ogan69cp_c2_v1"): "e514d07077573ffc9768e0744ce0ada4c4c8ee7d72e376caacab642f9ec9ead2",
-    (17, "ogan69cp_c2_v1"): "a18598ef51d9b2a5c2190fa4fd2ee2a1bf3cdeb48c6479c62f942ab09dbc77e2",
+    (16, "ogan69cp_c2_v2"): "25f8974867c0a70570f1e7b6b76ca8ef41572c247efe4086779c9b946b1cbd69",
+    (17, "ogan69cp_c2_v2"): "4aeb0ee4f9c0d61ba688d88bb60c2db3b61c590f005afb243bc1b08dba600c04",
     (19, "ogfile69r300m1_c2_v4"): "0ed65492ad1dc7500ec08770afa2a8926be6d8d4230536e28c2a41d2c9ac47e6",
     (20, "ogfile69r300m1_c2_v4"): "7df1f177aa30cd2292cdf50147156b6a6cb964d36a96a8448d40d3d93a7a0238",
     (19, "ogfile69_c2_v1"): "8bcd16c04c43ebf8ea66b7d88f4b2c8fea597ad0dea43236c753aaae72f98a79",
@@ -170,6 +177,23 @@ C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run
 # may delete (R.KNOWN_LIBS) before it goes on; --remove-library names one more file by its SHA-256 (the stopped run prints it).
+# The 5.7K-family output steps of kits before 1.2 (they wrote the saved unit-count setting): no longer in the kit, still deleted when a cut-off session left one.
+EARLIER_LIBS = {
+    "3b22b7cff09c1420099a79cfaf16ed8d8cdb65b6860401ab6e786c0ada4dedf2": "level 16 library (og57cp_c2_v3) of a kit before 1.2",
+    "209e046c47f9e0add8c2f9463fd6fc3e5f18a7606181a6e9684ce72a40772d05": "level 17 library (og57cp_c2_v3) of a kit before 1.2",
+    "e514d07077573ffc9768e0744ce0ada4c4c8ee7d72e376caacab642f9ec9ead2": "level 16 library (ogan69cp_c2_v1) of a kit before 1.2",
+    "a18598ef51d9b2a5c2190fa4fd2ee2a1bf3cdeb48c6479c62f942ab09dbc77e2": "level 17 library (ogan69cp_c2_v1) of a kit before 1.2",
+    "2d906204d2c4b2a4a718b157b60557f273ae944a2138350d7385d5e74823b5f2": "level 16 library (og5760x4224cp_c2_v1) of a kit before 1.2",
+    "d7e3f89204d4edba91e571eff9026dba12860eaea70a7b4869ae6d3adbf0b1ed": "level 17 library (og5760x4224cp_c2_v1) of a kit before 1.2",
+    "68e480c8f5a566b6d28a64c3f845f0a672569d8fe9987dd4886907b89148fd9d": "level 16 library (og6144x3968cp_c2_v1) of a kit before 1.2",
+    "3979adca290cc9ede8aded0889af0c8882e3e75c358ef8cb4162aae0ed953cd7": "level 17 library (og6144x3968cp_c2_v1) of a kit before 1.2",
+    "4e72f248e4d07a990e8072586626fe0eb038068e277038eda74a5d46b183fdda": "level 16 library (og6144x4096cp_c2_v1) of a kit before 1.2",
+    "9b58966b3e70ea5c70992d7f4722e0c13367f5a47376b9ebda12850ea6cbd0be": "level 17 library (og6144x4096cp_c2_v1) of a kit before 1.2",
+    "f9eaeee66301c7e4ad93464e121fb1e0cea44fdd6685f0803e656d6b0e4d4546": "level 16 library (og6528x4224cp_c2_v1) of a kit before 1.2",
+    "7d8e68719a08085658ff48e65cc5ae35074b558c452bbfaaaf1015f9c5a65c79": "level 17 library (og6528x4224cp_c2_v1) of a kit before 1.2",
+    "b691e9ef019769e0c177e2faaa4519d47300957d7cd17a5a304007442aee0aaa": "level 16 library (og6528x4288cp_c2_v1) of a kit before 1.2",
+    "34c2fb4c9bb3ca946034211da819b56fb1296d3dc2ce4ee227f7fe0c1ad1f9aa": "level 17 library (og6528x4288cp_c2_v1) of a kit before 1.2",
+}
 EXTRA_LIBS = {}
 REMOVE_HINT = "run the launcher again with --remove-library and that SHA-256"
 
@@ -180,6 +204,7 @@ def library_file(level, design):
 
 def known_libs():
     out = {sha: "this kit's level %d library (%s)" % (level, design) for (level, design), sha in PINS.items()}
+    out.update(EARLIER_LIBS)
     out.update(EXTRA_LIBS)
     return out
 

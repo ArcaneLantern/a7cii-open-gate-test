@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Copyright (C) 2026 Maximapple (contributor; see NOTICE)
 # Copyright (C) 2026 gsaintmartin (contributor; see NOTICE)
+# The saved 5.7K setting (kit 1.2): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31; see NOTICE).
 """Apply an open-gate state to a Sony A7C II (ILCE-7CM2, firmware 2.01) for this power-on. (A7C II port of open_gate_apply.py, 2026-11-24)
 
 A FIELD TEST KIT. Every step is the A7 IV's proven step (open_gate_apply.py), rebuilt for the A7C II's firmware: the same tables
@@ -29,7 +30,7 @@ done. --replug gives the earlier way (one USB session per step, with an unplug a
                                                          2.4:1 (1.6x) -> 3:2 in movie mode
   --real57    a real 5760x3840 file in XAVC HS 4K at 24p (PAL: XAVC S 4K at 25p), 300 Mbps on the 100M record settings:
                 step 2  level 5,  og57n_c2_v1            5760x3840 out of the first scaler (PAL: og57n880_c2_v1)
-                step 3  level 16, og57cp_c2_v3           four scaler units, the output buffer and its id, the output size
+                step 3  level 16, og57cp_c2_v4           four scaler units, the output buffer and its id, the output size
                 step 4  level 19, ogfile57r300_c2_v1     the encoder side at 300 Mbps (--rate100: ogfile57_c2_v1, the menu's rate)
   --cycle adds step 6 (an option since 2026-11-29: the owner reports the C2 cycle does not work on the A7C II, so by default C2 keeps
   its own function); --no-cycle leaves it out (the default; with --putback it skips putting step 6 back); --no-lcd32 leaves steps 5 and
@@ -57,6 +58,10 @@ NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of
 
     --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
     --big6 / --big6-only / --big6-putback   the Big 6 Home Screen on a movie custom key (see above)
+    --clear-57k-setting  clear the scaler unit-count setting that the 5.7K, 6.9K and beyond-5.7K steps of kits before 1.2 left behind: it writes 0 only
+                 if the byte reads 3. The camera SAVES that setting (a battery pull does not clear it), so switch off with the power switch
+                 afterwards. With it left behind, a mode that runs on fewer scaler units can restart the camera (S&Q HD 240 fps did on an
+                 FX30). --putback of a 5.7K-family state does it as its last step
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
     --selftest   run each step's own self-test on a simulated camera. Nothing is sent.
                  Both also run the whole plan as ONE session on the simulated camera (not with --replug or --putback).
@@ -96,7 +101,11 @@ DMM = step(13, "dmmwb4688_c2_v1", "the raw write buffer made taller")
 PIC = step(5, "ogsq_c2_v1", "the full-height picture, every sensor row")
 PIC_57N = step(5, "og57n_c2_v1", "the full-height picture, 5760x3840 out of the first scaler")
 OUT_2560 = step(16, "outsz2560_c2_v1", "the output size 3840x2560")
-OUT_57 = step(16, "og57cp_c2_v3", "four scaler units, a buffer for the output picture (30.8 MB units) and its id in the size table, the output size 5760x3840")
+OUT_57 = step(16, "og57cp_c2_v4", "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), a buffer for the output picture (30.8 MB units) and its id in the size table, the output size 5760x3840")
+# 2026-12-23: the unit-count setting (0x1a533b4) that the 5.7K-family steps of kits before 1.2 set to 3. It lies in a block the camera saves at a switch-off and
+# loads at every start; with 3, the rule that reads it ends in its FATAL for modes that run on fewer scaler units (S&Q in HD at 240 fps restarted a tester's
+# FX30; the cause found by jeromykovatana). The new steps change one instruction of that rule, in memory only; this one puts the byte back to the camera's 0.
+CLEAR57 = step(16, "units0_c2_v1", "the saved scaler unit-count setting back to the camera's own 0, if an earlier kit left it at 3")
 ENC_HS_S = step(19, "ogfile2560_hs_s_c2_v1", "the encoder side for XAVC HS 4K and XAVC S 4K")
 ENC_57_300 = step(19, "ogfile57r300_c2_v1", "the encoder side for 5760x3840 with the 100M record settings at 300 Mbps")
 ENC_57 = step(19, "ogfile57_c2_v1", "the encoder side for 5760x3840 at the menu's own bit rate")
@@ -163,23 +172,23 @@ REC_422 = {'5760x4224': True, '6144x3968': True, '6144x4096': True, '6528x4224':
 BEYOND = {}
 BEYOND['5760x4224'] = (
     step(5, 'og5760x4224n880_c2_v1', "the full-height picture, 5760x4224 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 1.100)"),
-    step(16, 'og5760x4224cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 5760x4224"),
+    step(16, 'og5760x4224cp_c2_v2', "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), an output buffer for the larger picture and the output size 5760x4224"),
     step(19, 'ogfile5760x4224_c2_v1', "the encoder side for 5760x4224 at 300 Mbps, I and P pictures only, and the MP4 headers saying 5760x4224"))
 BEYOND['6144x3968'] = (
     step(5, 'og6144x3968n880_c2_v1', "the full-height picture, 6144x3968 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.969)"),
-    step(16, 'og6144x3968cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6144x3968"),
+    step(16, 'og6144x3968cp_c2_v2', "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), an output buffer for the larger picture and the output size 6144x3968"),
     step(19, 'ogfile6144x3968_c2_v1', "the encoder side for 6144x3968 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6144x3968"))
 BEYOND['6144x4096'] = (
     step(5, 'og6144x4096n880_c2_v1', "the full-height picture, 6144x4096 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 1.000)"),
-    step(16, 'og6144x4096cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6144x4096"),
+    step(16, 'og6144x4096cp_c2_v2', "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), an output buffer for the larger picture and the output size 6144x4096"),
     step(19, 'ogfile6144x4096_c2_v1', "the encoder side for 6144x4096 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6144x4096"))
 BEYOND['6528x4224'] = (
     step(5, 'og6528x4224n880_c2_v1', "the full-height picture, 6528x4224 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.971)"),
-    step(16, 'og6528x4224cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6528x4224"),
+    step(16, 'og6528x4224cp_c2_v2', "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), an output buffer for the larger picture and the output size 6528x4224"),
     step(19, 'ogfile6528x4224_c2_v1', "the encoder side for 6528x4224 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6528x4224"))
 BEYOND['6528x4288'] = (
     step(5, 'og6528x4288n880_c2_v1', "the full-height picture, 6528x4288 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p; pixel aspect 0.985)"),
-    step(16, 'og6528x4288cp_c2_v1', "four scaler units, an output buffer for the larger picture and the output size 6528x4288"),
+    step(16, 'og6528x4288cp_c2_v2', "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), an output buffer for the larger picture and the output size 6528x4288"),
     step(19, 'ogfile6528x4288_c2_v1', "the encoder side for 6528x4288 at 300 Mbps, I and P pictures only, and the MP4 headers saying 6528x4288"))
 for _size, (_pic, _out, _enc) in BEYOND.items():     # the beyond-5.7K states (PAL only: "pal_size"; the sensor step is already the mode-0x880 design)
     PAL[_pic[1]] = _pic
@@ -194,10 +203,10 @@ for _size, (_pic, _out, _enc) in BEYOND.items():     # the beyond-5.7K states (P
                   "These sizes ran on a PAL FX2 (2026-11-28); NOT YET RUN ON AN A7C II. If it fails, say so and send the camera_private folders."]}
 # 2026-12-01 (the owner: "add the 6.9K 2.4x vertical from the a7iv i was privately testing to all 3"): the whole 3:2 sensor area squeezed vertically into
 # 6912x2880 (2.4:1), the A7 IV's anamorphic-native state (F908, ran on an A7 IV, NTSC, XAVC HS 4K 24p) ported (modding/OG69K_PORT.md): sensor ogan7008_c2_v1
-# (PAL: ogan7008_880_c2_v1), output ogan69cp_c2_v1, encoder ogfile69r300m1_c2_v4 (300 Mbps, I and P only, headers 6912x2880; --no-meta: the classic
+# (PAL: ogan7008_880_c2_v1), output ogan69cp_c2_v2, encoder ogfile69r300m1_c2_v4 (300 Mbps, I and P only, headers 6912x2880; --no-meta: the classic
 # ogfile69_c2_v1, the A7 IV's proven step on this camera's tables).
 PIC_69 = step(5, "ogan7008_c2_v1", "the full-height picture, 7008x2920 out of the first scaler: every sensor column one to one, rows reduced 1.6 times")
-OUT_69 = step(16, "ogan69cp_c2_v1", "four scaler units, a buffer for the output picture (30.8 MB units) and its id in the size table, the output size 6912x2880")
+OUT_69 = step(16, "ogan69cp_c2_v2", "four scaler units (one instruction of the coprocessor's rule; nothing the camera saves), a buffer for the output picture (30.8 MB units) and its id in the size table, the output size 6912x2880")
 ENC_69_V4 = step(19, "ogfile69r300m1_c2_v4", "the encoder side for 6912x2880 at 300 Mbps on the 100M settings, I and P pictures only, the MP4 headers saying 6912x2880")
 ENC_69 = step(19, "ogfile69_c2_v1", "the encoder side for 6912x2880: both cores, memory, XAVC HS 4K and XAVC S 4K (the menu's own bit rate, headers 3840x2160)")
 PAL["ogan7008_c2_v1"] = step(5, "ogan7008_880_c2_v1", "the full-height picture, 7008x2920 out of the first scaler, in drive mode 0x880 (camera set to PAL, 25p)")
@@ -231,6 +240,17 @@ STATES["size-6912x2880"] = {
               "The record settings marked 100M record at about 300 Mbps (peaks to 340): use a fast card (V90 SD). No in-camera playback.",
               "--no-meta gives the classic encoder step (the A7 IV's, which recorded there: the menu's bit rate, headers 3840x2160).",
               "NOT YET RUN ON AN A7C II (on an A7 IV the classic step ran, F908). If it fails, say so and send the camera_private folders."]}
+SAVED57 = {OUT_57, OUT_69} | {_out for _pic, _out, _enc in BEYOND.values()}          # the output steps whose earlier form wrote the saved setting
+UNITS_NOTES = ["NEW FORM, NOT YET RUN ON A CAMERA (kit 1.2, emulated only): the four scaler units now come from one changed instruction in memory, not from a",
+               "setting that the camera saves. The earlier form recorded. If a recording fails or the picture is wrong, say so and send the camera_private folders.",
+               "If this camera ever had 5.7K, 6.9K or a size beyond 5.7K from an earlier kit: run clear_5.7k_setting once (README, The saved 5.7K setting)."]
+for _key in ["real57", "size-6912x2880"] + ["beyond-" + s for s in BEYOND_SIZES]:
+    STATES[_key]["notes"] = STATES[_key]["notes"] + UNITS_NOTES
+CLEAR57_SAVE_STEPS = ["To make it stick (the camera writes this setting to its own storage when it is switched off, and loads it at every start):",
+                      "  1. Unplug the USB cable.",
+                      "  2. Switch the camera off with the POWER SWITCH. Do not take the battery out to switch it off: the old value would stay saved.",
+                      "  3. Wait 10 seconds with the switch at OFF.",
+                      "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run this once more. It must say 'nothing to do'."]
 COLD_BOOT = "Cold boot the camera (power off, battery out for 10 seconds). That returns it to stock."
 
 
@@ -381,7 +401,7 @@ def one_session_modules():
     return P.c, P.R, osn
 
 
-def one_session_apply(steps, shown, family, clear):
+def one_session_apply(steps, shown, family, clear, first_hint="Step 1 only works straight after a cold boot with the camera on stills, before movie mode has been used."):
     """Every step in ONE USB session (one_session.py): one connection, no replug. Stops at the first step that is not done."""
     try:
         ready = wait_for_drive(first=True)
@@ -420,7 +440,7 @@ def one_session_apply(steps, shown, family, clear):
     else:
         say("Nothing of this apply was completed.")
         if n == 1:
-            say("Step 1 only works straight after a cold boot with the camera on stills, before movie mode has been used.")
+            say(first_hint)
         if n and n > 1:
             say("If the camera does not take a second library in one session, run this again after a cold boot with --replug.")
         say("Please send the newest folders in camera_private.")
@@ -457,8 +477,10 @@ def offline(mode, steps, one=True):
 
 
 def putback_steps(steps):
-    """The reverse of an apply: each step's other level (5->6, 13->14, 16->17, 19->20, 37->38), in reverse order (the menu's put back first)."""
-    return [(lv + 1, d, P.PINS[(lv + 1, d)], f, "put back: " + w) for lv, d, _, f, w in reversed(steps)]
+    """The reverse of an apply: each step's other level (5->6, 13->14, 16->17, 19->20, 37->38), in reverse order (the menu's put back first).
+    A 5.7K-family state ends with CLEAR57: with it the put-back also undoes the step of a kit before 1.2 (its words and its saved setting)."""
+    back = [(lv + 1, d, P.PINS[(lv + 1, d)], f, "put back: " + w) for lv, d, _, f, w in reversed(steps)]
+    return back + ([CLEAR57] if SAVED57 & set(steps) else [])
 
 
 def menu_hint(st, n, why=""):
@@ -563,6 +585,48 @@ def ddx_fix_standalone(argv):
     say("DONE: open-gate dead/hot-pixel fix PUT BACK." if putback else "DONE: open-gate dead/hot-pixel fix APPLIED (RAM only).")
     say("=" * 78)
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
+def clear57_standalone(argv):
+    """--clear-57k-setting: the scaler unit-count setting back to the camera's own 0, only if it reads 3 (units0_c2_v1: it refuses any other value and
+    writes nothing then). Ignores unrelated open-gate choices from the desktop window; respects --dry-run, --selftest and --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    steps = [CLEAR57]
+    if "--dry-run" in argv or "--selftest" in argv:
+        return offline("--dry-run" if "--dry-run" in argv else "--selftest", steps, one=True)
+    say("Clear the saved 5.7K setting (units0_c2_v1) on the Sony A7C II")
+    say("-" * 78)
+    say()
+    say("The 5.7K, 6.9K and beyond-5.7K steps of kits before 1.2 set one byte (how many scaler units the camera uses) that the camera SAVES when it")
+    say("is switched off. Taking the battery out does not clear it. With it left behind, a mode that runs on fewer scaler units can restart the")
+    say("camera: on a tester's FX30, S&Q in HD at 240 fps did.")
+    say()
+    say("  - This writes that one byte back to the camera's own 0, and only if it reads 3. If it is 0 already it says 'nothing to do'.")
+    say("  - Cold boot first (battery out for 10 seconds) if an open-gate state is applied: a 5.7K state of an earlier kit needs the byte.")
+    say("  - Camera on STILLS, USB Connection Mode: Mass Storage.")
+    say("  - Emulated; THIS STEP HAS NOT RUN ON A CAMERA YET. The same byte set to 0 over USB, then a switch-off with the power switch, cured that")
+    say("    FX30 (17 December 2026).")
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to clear the setting on the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    one_session_apply(steps, shown, "ALL", last_result_sha(), first_hint="The setting holds neither 3 nor the camera's own 0, or its surroundings are not as expected: "
+                      "nothing was written. Please send the newest folders in camera_private.")
+    say()
+    say("=" * 78)
+    say("DONE: the setting is at the camera's own value in memory (if the step said 'nothing to do', it was there already).")
+    say("=" * 78)
+    for line in CLEAR57_SAVE_STEPS:
+        say(line)
 
 
 def big6_standalone(putback, argv):
@@ -685,6 +749,8 @@ def main():
         credit()
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    if "--clear-57k-setting" in sys.argv[1:]:
+        return clear57_standalone(sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
         if "--big6-only" in sys.argv[1:] and "--big6-putback" in sys.argv[1:]:
             raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
@@ -722,6 +788,8 @@ def main():
                                                         "works on an A7C II). With --putback: Big 6 is put back first")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (on its own or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step")
+    ap.add_argument("--clear-57k-setting", action="store_true", help="clear the saved scaler unit-count setting that the 5.7K, 6.9K and beyond-5.7K steps of kits "
+                                                                     "before 1.2 left behind (writes 0 only if it reads 3); then switch off with the power switch")
     ap.add_argument("--ddx-fix", action="store_true", help="open-gate dead/hot-pixel fix (ddxbase_a7cii_v1, Issue #12): two atomic RAM-only steps "
                                                            "(cave at 0xc2ff40, then single commit word at 0x8dfc24) redirecting open-gate DDX lookup to "
                                                            "Sony's full-sensor 0x8000 BASE list. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
@@ -927,6 +995,10 @@ def main():
             say("The De-Squeeze menu is put back: the item is hidden again. A custom key set to it does nothing now.")
         if any(s[1] == "big6_c2_v1" for s in steps):
             say("The Big 6 step is put back: HOME has left the movie custom-key lists. A key set to it does nothing now.")
+        if CLEAR57 in steps:
+            say("The last step looked at the saved 5.7K setting. If it wrote (not 'nothing to do'), the change must still be saved by the camera:")
+            for line in CLEAR57_SAVE_STEPS[1:4]:
+                say(line)
         return
     say("Now:")
     say("  1. Unplug the USB cable. Do not power the camera off.")

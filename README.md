@@ -15,6 +15,8 @@ Writes **temporary settings** into the camera's memory **only**; a cold boot (ba
 > exactly the A7C II 2.01 stock bytes and writes nothing otherwise. Testers: please send the `camera_private` folders and say what
 > the camera did.
 
+**If you used 5.7K, 6.9K or a size beyond 5.7K from a kit before 1.2, clear one setting the camera saved** (taking the battery out does not): see "The saved 5.7K setting" below. With it left behind, S&Q in HD at 240 fps restarted a tester's FX30.
+
 ## What it does
 
 | | 4K | 5.7K |
@@ -39,6 +41,7 @@ it. Check a file with MediaInfo (Width/Height), not ffprobe, which reads the str
 the camera's own headers (3840x2160). 5.7K files do not play back in the camera.
 
 - `windows/open_gate_4k.cmd`, `windows/open_gate_5.7k.cmd`: apply. `windows/open_gate_putback_4k.cmd`, `..._5.7k.cmd`: put back step by step (a cold boot does the same).
+- `windows/clear_5.7k_setting.cmd`: clears the setting that the 5.7K step of kits before 1.2 left in the camera (kit 1.2; see "The saved 5.7K setting").
 - `windows/open_gate_4k_dsq_menu.cmd`, `windows/open_gate_putback_4k_dsq_menu.cmd`: the 4K state with the De-Squeeze Display menu, and its put back (kit 0.8).
 - `macos/*.command`: the same launchers on a Mac.
 - `linux/*.sh`: the same launchers on Linux.
@@ -47,7 +50,8 @@ the camera's own headers (3840x2160). 5.7K files do not play back in the camera.
 
 Options (add them after the launcher name in a command window): `--ntsc`, `--pal`, `--cycle` (the C2 preview cycle), `--dsq-menu`
 (the De-Squeeze Display menu), `--no-lcd32` (no screen steps), `--rate100` (5.7K at the menu's bit rate), `--no-meta` (camera's own
-MP4 headers), `--replug` (one USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing). The put-back
+MP4 headers), `--replug` (one USB connection per step, the old way), `--dry-run`, `--selftest` (both send nothing), `--clear-57k-setting` (only clears the
+saved 5.7K setting). The put-back
 launchers also put the C2 cycle back if it is applied (`--no-cycle` skips that); with `--dsq-menu` they put the menu back first.
 Every launcher shows the kit's version when it starts (kit 0.9).
 
@@ -114,6 +118,27 @@ Self-test / Dry run buttons (these send nothing). It runs the same apply script 
 command line and the output, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
 password once, for the same reason the launchers do. Run the setup script first; it needs Python with Tk (python.org's installer has
 it; on Linux: `python3-tk`, `python3-tkinter` or `tk`). See `desktop/README.md`. The window has not been run on macOS or Linux yet.
+
+## The saved 5.7K setting: clear it once (kit 1.2)
+
+**If this camera ever had 5.7K, 6.9K or a size beyond 5.7K from a kit before 1.2, do this once:**
+
+1. Take the battery out for 10 seconds, put it back, and switch on with the dial on stills.
+2. Run `windows/clear_5.7k_setting.cmd`, `macos/clear_5.7k_setting.command` or `linux/clear_5.7k_setting.sh` (or `--clear-57k-setting`; in the desktop window it is "Clear the saved 5.7K setting").
+3. When it is done, unplug USB and switch the camera off **with the power switch**. Wait 10 seconds.
+4. To check: take the battery out for 10 seconds, switch on, and run it once more. It must say "nothing to do".
+
+**Why.** The step for these sizes in earlier kits set one byte that tells the camera how many scaler units to use. The camera saves that byte when you switch it off and loads it at every start, so **taking the battery out does not clear it**. With it left behind, a picture mode that runs on fewer scaler units can restart the camera: on a tester's FX30, **S&Q in HD at 240 fps** did ([the report](https://github.com/ArcaneLantern/fx30-open-gate-test/issues/31)). Setting the byte to 0 over USB and switching off with the power switch cured that FX30 on 17 December 2026.
+
+**What changed in kit 1.2.** The step now changes one instruction of the camera's own rule in memory instead, and writes nothing that the camera saves: taking the battery out undoes all of it. The clearing step writes 0 only if the byte reads 3, and nothing in any other case.
+
+**Emulated only.** Neither the new form of the step nor the clearing step has run on a camera yet. The earlier form of the 5.7K step recorded on an A7C II. If a recording fails or the picture is wrong with kit 1.2, please say so and send the session folder.
+
+The 5.7K put-back launchers end with the same clearing step, so they also undo the step of an earlier kit.
+
+**The phone app is older than this change.** `android/A7CII-OpenGate.apk` still uses the earlier step for the sizes above 4K and cannot clear the setting. Until a new app is published, use the computer launchers for those sizes, and clear the setting from a computer if you have used the app for them.
+
+The cause was found by [jeromykovatana](https://github.com/jeromykovatana).
 
 ## Before you start
 

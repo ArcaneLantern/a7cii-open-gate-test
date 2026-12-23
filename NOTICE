@@ -92,6 +92,9 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           checks: kernel driver detach after reset, the claim
                           probe, and the retried first card command (pull
                           request 14)
+  jeromykovatana          finding why the 5.7K step's scaler unit-count
+                          setting outlives a battery pull and can restart the
+                          camera (fx30-open-gate-test issue 31)
   leogenot                the macOS launchers and the macOS USB takeover
                           (macos/, test_macos_takeover.py), written for the
                           A7 IV kit and ported to this one

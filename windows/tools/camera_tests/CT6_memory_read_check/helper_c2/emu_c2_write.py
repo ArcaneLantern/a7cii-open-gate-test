@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# The saved 5.7K setting (kit 1.2): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31; see NOTICE).
 """Run the built A7C II 2.01 write libraries (build_c2_write.sh) in Unicorn against a model camera. Offline; no camera. (A7C II port, 2026-11-24)
 
   work/venv/Scripts/python.exe -I -B emu_c2_write.py
@@ -41,7 +42,7 @@ RESULT = E.RESULT
 DEFAULT_DESIGN = E.DESIGN
 # 2026-12-01: the 6.9K state (6912x2880) designs the loops below also run (modding/OG69K_PORT.md): sensor sides, output size, encoder steps
 EXTRA_SENSOR = ("ogan7008_c2_v1", "ogan7008_880_c2_v1")
-EXTRA_WORDS = ("ogan69cp_c2_v1",)
+EXTRA_WORDS = ("ogan69cp_c2_v2",)
 EXTRA_MP = ("ogfile69r300m1_c2_v4", "ogfile69_c2_v1")
 # 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K (AVC) and its HEVC variant, each one more level 19 / 20 step after the state's encoder step
 SI_MP = ("ogfilesi2560_c2_v1", "ogfilesi57_c2_v1", "ogfilesih57p1_c2_v1", "ogfilesih2560p1_c2_v1")
@@ -52,7 +53,7 @@ SI_ON = {"ogfilesi2560_c2_v1": ("ogfile2560_hs_s_c2_v2", "ogfilesih2560p1_c2_v1"
 # 2026-12-01 (session BEYOND, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on PAL, five sizes (build/build_og_beyond57k.py): sensor, output and encoder steps
 BEYOND_SIZES = ("5760x4224", "6144x3968", "6144x4096", "6528x4224", "6528x4288")
 BEYOND_SENSOR = tuple("og%sn880_c2_v1" % s for s in BEYOND_SIZES)
-BEYOND_WORDS = tuple("og%scp_c2_v1" % s for s in BEYOND_SIZES)
+BEYOND_WORDS = tuple("og%scp_c2_v2" % s for s in BEYOND_SIZES)
 BEYOND_MP = tuple("ogfile%s_c2_v1" % s for s in BEYOND_SIZES)
 
 
@@ -297,7 +298,7 @@ def main():
                 m.write(a, bytes(srv.uc.mem_read(a, 0x1000)))
         m.page(0x1A533A0)                                     # the setting bytes: zero
         return m
-    for name in ("outsz2560_c2_v1", "og57cp_c2_v3", "lcdfill_c2_v2") + EXTRA_WORDS + BEYOND_WORDS:
+    for name in ("outsz2560_c2_v1", "og57cp_c2_v4", "lcdfill_c2_v2") + EXTRA_WORDS + BEYOND_WORDS:
         d = design(name)
         w_allowed = {}
         for s in d["sites"]:
@@ -332,6 +333,11 @@ def main():
         before = mem.snapshot()
         r, t = go(L16, mem, w_allowed, lose=1)
         ok(not r.bad and "NOT DONE" in t and wstate(mem) == "stock", f"{name} level 16 with the first line write lost: everything put back")
+
+    # ---- 2026-12-23: the unit-count byte that the camera saves: the 5.7K-family steps leave it alone, the clear step (level 16 only) puts 0 back for a 3
+    import emu_saved57
+    emu_saved57.cases(ok, go, words_mem, image, 0x1A533B4, ("units0_c2_v1", design("units0_c2_v1"), lib("level16_units0_c2_v1")),
+                      [(n, design(n), lib(f"level16_{n}"), lib(f"level17_{n}")) for n in ("og57cp_c2_v4",) + EXTRA_WORDS + BEYOND_WORDS])
 
     # ---- levels 19 and 20: encoder side (and the C2 routine, if built)
     av, lm = ex("nflasha3/av-cam.bin"), ex("nflasha15/lib/libmpr.so")

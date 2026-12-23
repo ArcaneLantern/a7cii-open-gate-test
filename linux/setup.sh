@@ -4,7 +4,7 @@
 # Part of the A7C II open gate test kit, https://github.com/ArcaneLantern/a7cii-open-gate-test; terms and credits in NOTICE.
 # For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
-VERSION="1.1"
+VERSION="1.2"
 export KIT_LAUNCHER="A7C II setup" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7C II setup - kit $VERSION"
 echo "==== A7C II setup, kit $VERSION ===="

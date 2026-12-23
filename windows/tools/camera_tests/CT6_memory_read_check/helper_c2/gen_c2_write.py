@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# The saved 5.7K setting (kit 1.2): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31; see NOTICE).
 """Write the headers the A7 IV helper (helper/readcheck.c) needs to carry the A7C II 2.01 designs (A7C II port, 2026-11-24).
 
   work/venv/Scripts/python.exe -I -B gen_c2_write.py
@@ -117,22 +118,24 @@ def dmm_header(name="dmmwb4688_c2_v1"):
 
 # Where a words design may have a site, and where only a guard (A7C II addresses; build/build_ram_words_c2.py)
 SIZE_TABLE = (0x1A53180, 0x1A53180 + 0x80)
-SETTING = (0x1A533B4, 0x1A533B8)
+SETTING = (0x1A533B4, 0x1A533B8)                         # the scaler unit-count byte: the camera SAVES it (item 0x30072); only the clear step writes it, to 0
+UNIT_RULE = (0x4C0E0C, 0x4C0E10)                         # 2026-12-23: one instruction of the rule that reads it (0x4c0dbc), in place of the byte
 ID_ROWS = (0x25B7EE8, 0x25B7EE8 + 0xA98)
 KEY_LISTS = (0x25B9EE8, 0x25B9EE8 + 0xA98)
 FIT = (0x1F8F48, 0x1F8F8C)
 FRAMES = ((0xEC4310, 0xEC4388), (0xEC4388, 0xEC4400), (0xEC4400, 0xEC4478))
 WORD_REGIONS = {"outsz2560_c2_v1": ((SIZE_TABLE,), ()),
-                "og57cp_c2_v3": ((SIZE_TABLE, SETTING, ID_ROWS), ((0x1A533AC, 0x1A533BC), KEY_LISTS)),
+                "og57cp_c2_v4": ((SIZE_TABLE, UNIT_RULE, ID_ROWS), ((0x4C0DFC, 0x4C0E30), KEY_LISTS)),
+                "units0_c2_v1": ((SETTING,), ((0x1A533AC, 0x1A533BC), (0x4C0DFC, 0x4C0E30))),
                 "lcdfill_c2_v2": ((FIT,) + FRAMES, ((0x1F8EF8, 0x1F8F8C),))}
-# 2026-12-01 (session BEYOND; build/build_og_beyond57k.py): the beyond-5.7K output designs are og57cp_c2_v3's with the output size and, from 6144x4096
+# 2026-12-01 (session BEYOND; build/build_og_beyond57k.py): the beyond-5.7K output designs are og57cp_c2_v4's with the output size and, from 6144x4096
 # up, the size fields of the three unit records of key 0x5f2 (records at 0x257d124 + 0x14 x n; the key word at +8): sites the size fields, guards the key
 # and the attributes with the next record's first word.
 BEYOND_UNIT_KEYS = (0x2580E1C, 0x2580E30, 0x2580E44)
 for _s in ("5760x4224", "6144x3968", "6144x4096", "6528x4224", "6528x4288"):
-    WORD_REGIONS["og%scp_c2_v1" % _s] = (WORD_REGIONS["og57cp_c2_v3"][0] + tuple((r + 4, r + 8) for r in BEYOND_UNIT_KEYS),
-                                         WORD_REGIONS["og57cp_c2_v3"][1] + tuple(x for r in BEYOND_UNIT_KEYS for x in ((r, r + 4), (r + 8, r + 16))))
-WORD_REGIONS["ogan69cp_c2_v1"] = WORD_REGIONS["og57cp_c2_v3"]          # 2026-12-01: the 6.9K output size = og57cp_c2_v3's sites with another size word
+    WORD_REGIONS["og%scp_c2_v2" % _s] = (WORD_REGIONS["og57cp_c2_v4"][0] + tuple((r + 4, r + 8) for r in BEYOND_UNIT_KEYS),
+                                         WORD_REGIONS["og57cp_c2_v4"][1] + tuple(x for r in BEYOND_UNIT_KEYS for x in ((r, r + 4), (r + 8, r + 16))))
+WORD_REGIONS["ogan69cp_c2_v2"] = WORD_REGIONS["og57cp_c2_v4"]          # 2026-12-01: the 6.9K output size = og57cp_c2_v4's sites with another size word
 
 
 def words_header(name):
@@ -319,7 +322,7 @@ if __name__ == "__main__":
     for n in ("ogsq_c2_v1", "og57n_c2_v1", "ogsq880_c2_v1", "og57n880_c2_v1"):
         print("sites header", n, sites_header(n))
     print("dmm header:", dmm_header())
-    for n in ("outsz2560_c2_v1", "og57cp_c2_v3", "lcdfill_c2_v2"):
+    for n in ("outsz2560_c2_v1", "og57cp_c2_v4", "units0_c2_v1", "lcdfill_c2_v2"):
         print("words header", n, words_header(n))
     for n in ("ogfile2560_hs_s_c2_v1", "ogfile57r300_c2_v1", "ogfile57_c2_v1", "ogfile2560_hs_s_c2_v2", "ogfile57r300m1_c2_v4",
               "ogfilesi2560_c2_v1", "ogfilesi57_c2_v1", "ogfilesih57p1_c2_v1", "ogfilesih2560p1_c2_v1"):          # 2026-12-01: XAVC S-I 4K (AVC), and as HEVC (fork F2)
@@ -327,7 +330,7 @@ if __name__ == "__main__":
     # 2026-12-01: the 6.9K (6912x2880, 2.4:1, anamorphic-native) state of the A7 IV (F908) on the A7C II (modding/OG69K_PORT.md)
     for n in ("ogan7008_c2_v1", "ogan7008_880_c2_v1"):
         print("sites header", n, sites_header(n))
-    for n in ("ogan69cp_c2_v1",):
+    for n in ("ogan69cp_c2_v2", "og5760x4224cp_c2_v2", "og6144x3968cp_c2_v2", "og6144x4096cp_c2_v2", "og6528x4224cp_c2_v2", "og6528x4288cp_c2_v2"):
         print("words header", n, words_header(n))
     for n in ("ogfile69r300m1_c2_v4", "ogfile69_c2_v1"):
         print("mp header", n, mp_header(n))

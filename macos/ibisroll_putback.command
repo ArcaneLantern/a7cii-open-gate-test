@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Maximapple (contributor; see NOTICE)
 # Sony A7C II (firmware 2.01): put back 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1).
 # Restores the 5 coprocessor Roll IBIS words back to stock (level 17).
-VERSION="1.1"
+VERSION="1.2"
 printf '\033]0;%s\007' "A7C II put back IBIS Roll Lock - kit $VERSION"
 echo "==== A7C II put back IBIS Roll Lock (ibisroll_c2_v1), kit $VERSION ===="
 echo "A7C II open gate test kit $VERSION (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
